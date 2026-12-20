@@ -6,11 +6,16 @@ on:
     paths:
       - 'pending_uploads/**'
 
+permissions:
+  contents: write
+
 jobs:
   upload:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -29,4 +34,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A pending_uploads/
           git diff --staged --quiet || git commit -m "chore: clean up pending uploads"
-          git pull --rebase && git push https://x-access-token:${{ secrets.GH_PAT }}@github.com/AlaaTalaat2025/vfr-ops-dashboard-1.git HEAD:main
+          git pull --rebase && git push
