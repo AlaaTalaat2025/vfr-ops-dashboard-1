@@ -1,0 +1,22 @@
+name: Deploy OPS Dashboard
+
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'data/**'
+      - 'firebase.json'
+      - 'vendor_portal/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Deploy to Firebase Hosting
+        run: firebase deploy --only hosting:vfr-dashboard --project topselling-3ed3a --non-interactive --token "${{ secrets.FIREBASE_TOKEN }}"
