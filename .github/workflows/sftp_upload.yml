@@ -1,0 +1,31 @@
+name: SFTP Upload
+
+on:
+  push:
+    paths:
+      - 'pending_uploads/**'
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install paramiko
+
+      - name: Upload to SFTP
+        run: python sftp_upload.py
+
+      - name: Clean up uploaded files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A pending_uploads/
+          git diff --staged --quiet || git commit -m "chore: clean up pending uploads"
+          git pull --rebase && git push
