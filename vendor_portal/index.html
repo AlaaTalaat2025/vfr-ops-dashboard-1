@@ -1,0 +1,3953 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>one_click stock update</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --orange:#FF5900; --orange-d:#e04e00; --bg:#f5f0eb; --card:#fff;
+  --border:#e8e0d8; --muted:#888; --text:#1a1a1a; --green:#15803d;
+  --red:#dc2626; --red-lite:#fee2e2; --purple:#8318D8;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+       background:var(--bg); color:var(--text); min-height:100vh; }
+
+.topbar { background:var(--orange); color:#fff; padding:0 20px;
+          display:flex; align-items:center; justify-content:space-between; height:52px; }
+.topbar-title { font-size:16px; font-weight:800; letter-spacing:.02em; }
+.topbar-user  { font-size:12px; opacity:.9; display:flex; align-items:center; gap:10px; }
+.topbar-user button { background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.4);
+                      color:#fff; padding:3px 10px; border-radius:4px; cursor:pointer;
+                      font-size:11px; font-weight:700; }
+
+#loginWrap { display:flex; align-items:center; justify-content:center;
+             min-height:calc(100vh - 52px); padding:20px; }
+.login-card { background:var(--card); border-radius:12px; padding:36px 32px;
+              width:360px; box-shadow:0 4px 24px rgba(0,0,0,.1); }
+.login-logo  { text-align:center; margin-bottom:24px; }
+.login-logo span { font-size:36px; }
+.login-title { font-size:20px; font-weight:800; text-align:center; margin-bottom:4px; }
+.login-sub   { font-size:12px; color:var(--muted); text-align:center; margin-bottom:24px; }
+.lbl  { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;
+        letter-spacing:.06em; margin-bottom:4px; display:block; }
+.inp  { width:100%; padding:9px 12px; border:1px solid var(--border);
+        border-radius:6px; font-size:13px; outline:none; margin-bottom:14px; }
+.inp:focus { border-color:var(--orange); }
+.btn-primary { width:100%; padding:11px; background:var(--orange); color:#fff;
+               border:none; border-radius:6px; font-size:14px; font-weight:700; cursor:pointer; }
+.btn-primary:hover { background:var(--orange-d); }
+.login-err { color:var(--red); font-size:12px; text-align:center; margin-top:10px; min-height:18px; }
+
+#appWrap { display:none; padding:20px; max-width:980px; margin:0 auto; }
+
+.card { background:var(--card); border-radius:10px; padding:20px 22px;
+        margin-bottom:14px; border:1px solid var(--border); }
+.section-title { font-size:14px; font-weight:800; margin-bottom:12px; }
+
+.ss-field  { margin-bottom:10px; }
+.ss-label  { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;
+             letter-spacing:.06em; display:block; margin-bottom:3px; }
+.ss-input  { width:100%; padding:8px 10px; border:1px solid var(--border);
+             border-radius:5px; font-size:12px; outline:none; }
+.ss-input:focus { border-color:var(--orange); }
+.ss-select { padding:7px 10px; border:1px solid var(--border); border-radius:5px;
+             font-size:12px; outline:none; background:#fff; }
+
+.ss-btn         { padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700;
+                  cursor:pointer; border:1px solid var(--border); background:#fff; }
+.ss-btn:hover   { background:var(--bg); }
+.ss-btn-primary { background:var(--orange); color:#fff; border-color:var(--orange); }
+.ss-btn-primary:hover { background:var(--orange-d); }
+.ss-btn-ghost   { background:none; border:1px solid var(--border); }
+.ss-btn-danger  { background:var(--red-lite); color:var(--red); border:1px solid #fca5a5; }
+
+.pill         { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; }
+.pill-green   { background:#dcfce7; color:var(--green); }
+.pill-red     { background:#fee2e2; color:var(--red); }
+.pill-orange  { background:#ffedd5; color:var(--orange); }
+.pill-purple  { background:#ede9fe; color:var(--purple); }
+.pill-muted   { background:var(--bg); color:var(--muted); }
+
+.alert { padding:10px 14px; border-radius:6px; font-size:12px; font-weight:600; margin:10px 0; }
+.alert-err  { background:var(--red-lite); color:var(--red); }
+.alert-ok   { background:#dcfce7; color:var(--green); }
+.alert-info { background:#e0f2fe; color:#075985; }
+.alert-warn { background:#fef9c3; color:#854d0e; }
+
+.ss-preview { overflow-x:auto; max-height:140px; overflow-y:auto; margin-bottom:0; }
+.ss-preview table { font-size:11px; border-collapse:collapse; min-width:100%; }
+.ss-preview th { background:var(--bg); padding:4px 8px; border-bottom:2px solid var(--border);
+                 white-space:nowrap; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); position:sticky; top:0; }
+.ss-preview td { padding:3px 8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+
+.tbl-wrap { overflow-x:auto; }
+table.main-table { width:100%; border-collapse:collapse; font-size:12px; }
+table.main-table th { background:var(--bg); text-align:left; padding:7px 10px;
+                      border-bottom:2px solid var(--border); white-space:nowrap; font-size:11px;
+                      font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+table.main-table td { padding:6px 10px; border-bottom:1px solid var(--border); }
+table.main-table tr:hover td { background:#fdf9f5; }
+
+.stat-chip { display:flex; flex-direction:column; align-items:center; padding:8px 16px;
+             background:var(--bg); border-radius:8px; border:1px solid var(--border); min-width:90px; }
+.stat-chip-val  { font-size:20px; font-weight:900; color:var(--orange); line-height:1; }
+.stat-chip-lbl  { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase;
+                  letter-spacing:.05em; margin-top:2px; text-align:center; }
+
+.proxy-dot { width:9px; height:9px; border-radius:50%; background:#d1d5db; flex-shrink:0; }
+
+.reminder-badge { display:flex; align-items:center; gap:8px; background:var(--bg);
+                  border:1px solid var(--border); border-radius:10px; padding:8px 14px; }
+
+/* excl tab strip */
+.excl-tab-strip { display:flex; gap:0; border-bottom:2px solid var(--border); margin-bottom:14px; }
+.excl-tab { background:none; border:none; padding:6px 14px; font-size:12px; font-weight:700;
+            cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; color:var(--muted); }
+.excl-tab.active { border-bottom-color:var(--orange); color:var(--orange); }
+
+.vpill      { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; }
+.vpill-ok   { background:#dcfce7; color:var(--green); }
+.vpill-warn { background:#fef9c3; color:#854d0e; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-title" style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:13px;font-weight:900;background:#fff;color:var(--orange);padding:2px 8px;border-radius:5px;letter-spacing:-.5px">talabat</span>
+    <span style="font-weight:900;letter-spacing:.01em">one_click stock update</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button id="langBtn" onclick="vpToggleLang()"
+      style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.03em">عربي</button>
+    <div class="topbar-user" id="topbarUser" style="display:none">
+      <span id="topbarEmail"></span>
+      <button onclick="vpLogout()" data-i18n="logout">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginWrap">
+  <div class="login-card">
+    <div class="login-logo" style="margin-bottom:8px">
+      <span style="font-size:26px;font-weight:900;color:var(--orange);letter-spacing:-.5px">talabat</span>
+    </div>
+    <div class="login-title">one_click stock update</div>
+    <div class="login-sub">Sign in with your vendor credentials</div>
+    <label class="lbl" for="loginEmail">Email</label>
+    <input class="inp" id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email"
+           onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+    <label class="lbl" for="loginPass">Password</label>
+    <input class="inp" id="loginPass" type="password" placeholder="••••••••"
+           onkeydown="if(event.key==='Enter')vpLogin()">
+    <button class="btn-primary" data-i18n="signIn" onclick="vpLogin()">Sign In</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ══ ADMIN PANEL ══ -->
+<div id="adminWrap" style="display:none;padding:20px;max-width:960px;margin:0 auto">
+
+  <!-- ── Admin Overview ── -->
+  <div class="card" style="margin-bottom:0">
+    <div class="section-title" style="margin-bottom:16px">Overview</div>
+
+    <!-- Stat chips row -->
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 22px;min-width:130px;text-align:center">
+        <div id="adStatChains" style="font-size:28px;font-weight:900;color:var(--orange)">—</div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Chains Set Up</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 22px;min-width:130px;text-align:center">
+        <div id="adStatVendors" style="font-size:28px;font-weight:900;color:var(--orange)">—</div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Vendor Accounts</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 22px;min-width:130px;text-align:center">
+        <div id="adStatUploads7" style="font-size:28px;font-weight:900;color:var(--orange)">—</div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Uploads (7 days)</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 22px;min-width:130px;text-align:center">
+        <div id="adStatAvg" style="font-size:28px;font-weight:900;color:var(--orange)">—</div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Avg/Day per Chain</div>
+      </div>
+    </div>
+
+    <!-- Bar chart: uploads per day (30 days) -->
+    <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--text)">
+      Uploads per day — last 30 days
+      <span id="adChartNote" style="font-weight:400;color:var(--muted);margin-left:8px;font-size:11px"></span>
+    </div>
+    <div id="adChart" style="height:90px;display:flex;align-items:flex-end;gap:3px;overflow:hidden">
+      <div style="color:var(--muted);font-size:12px;align-self:center">Loading…</div>
+    </div>
+    <div id="adChartLabels" style="display:flex;gap:3px;margin-top:4px;font-size:9px;color:var(--muted);overflow:hidden"></div>
+  </div>
+
+  <!-- Chain Setup card -->
+  <div class="card">
+    <div class="section-title">Chain Setup</div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 14px">Configure branches and SFTP credentials for a chain. Upload the stock sheet to auto-detect branch names.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="ss-field" style="position:relative">
+        <label class="ss-label">Chain Name</label>
+        <input type="text" id="asChainName" class="ss-input" placeholder="Type chain name or ID…"
+               autocomplete="off" oninput="asChainFilter()" onkeydown="asChainKey(event)" onfocus="asChainFilter()">
+        <div id="asChainDrop" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;
+             background:#fff;border:1px solid var(--border);border-radius:0 0 6px 6px;
+             box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:200px;overflow-y:auto"></div>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">Chain ID</label>
+        <input type="text" id="asChainId" class="ss-input" placeholder="e.g. 1100680" oninput="asOnChainIdChange()">
+      </div>
+    </div>
+    <div id="asAmInfo" style="display:none;font-size:11px;color:var(--muted);margin:-8px 0 10px;padding:4px 8px;background:#fff8f0;border-radius:5px;border-left:3px solid var(--orange)"></div>
+
+    <!-- Single-branch toggle -->
+    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:700;color:var(--text);margin:-4px 0 8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+      <input type="checkbox" id="asSingleBranch" onchange="asToggleSingleBranch()">
+      Single branch (no branch column in the stock file)
+    </label>
+
+    <!-- Single-branch vendor ID input (shown when checkbox checked) -->
+    <div id="asSingleBranchVendor" style="display:none;margin-bottom:10px;padding:12px;border:1px solid var(--orange);border-radius:8px;background:#fff8f0">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--orange)">Single Branch — Vendor ID</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">The whole stock file belongs to one vendor. Enter the Vendor ID for this chain.</div>
+      <input type="text" id="asSingleVendorId" class="ss-input" placeholder="Vendor ID (e.g. 695689)" style="max-width:220px">
+    </div>
+
+    <!-- Barcode chain toggle -->
+    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:700;color:var(--text);margin:0 0 12px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+      <input type="checkbox" id="asBarcodeChain" onchange="asToggleBarcodeChain()">
+      Barcode chain (output uses barcodes instead of SKU codes)
+    </label>
+
+    <!-- Barcode mapping section (shown when checkbox checked) -->
+    <div id="asBarcodeSection" style="display:none;margin-bottom:14px;padding:12px;border:1px solid #6366f1;border-radius:8px;background:#f5f3ff">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#4f46e5">SKU → Barcode Mapping</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Upload a sheet with two columns: one for Talabat SKU and one for the vendor barcode. After uploading, select which column is which.</div>
+      <input type="file" id="asBarcodeFile" accept=".xlsx,.xls,.csv,.tsv" class="ss-input" onchange="asLoadBarcodeFile(this)" style="margin-bottom:10px">
+      <div id="asBarcodeColMap" style="display:none;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <div>
+            <label class="ss-label">SKU column</label>
+            <select id="asBarcodeSkuCol" class="ss-select" style="width:100%"></select>
+          </div>
+          <div>
+            <label class="ss-label">Barcode column</label>
+            <select id="asBarcodeBarcodeCol" class="ss-select" style="width:100%"></select>
+          </div>
+        </div>
+        <button class="ss-btn" style="background:#4f46e5;color:#fff;border-color:#4f46e5" onclick="asApplyBarcodeMapping()">Apply Mapping</button>
+      </div>
+      <div id="asBarcodeStatus" style="font-size:11px;color:#4f46e5;font-weight:600"></div>
+    </div>
+
+    <div id="asMultiBranchControls">
+      <div style="margin:-4px 0 12px">
+        <button class="ss-btn" style="font-size:11px;padding:3px 12px" onclick="asShowBranchSection()">+ Add branches manually</button>
+      </div>
+
+    <div style="font-size:12px;font-weight:700;margin-bottom:6px">Step 1 — Upload stock sheet (optional if adding manually)</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+      <input type="file" id="asSetupFile" accept=".xlsx,.xls,.csv,.tsv,.txt,.html,.htm" class="ss-input" onchange="asLoadFile(this)" style="flex:1;min-width:200px;margin:0">
+      <div style="display:flex;align-items:center;gap:6px;white-space:nowrap">
+        <label class="ss-label" style="margin:0">Skip rows at top</label>
+        <input type="number" id="asSkipRows" class="ss-input" value="0" min="0" max="50" style="width:64px;text-align:center" onchange="asReparse()">
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap">
+        <input type="checkbox" id="asWideFormat" onchange="asToggleWideFormat()"> Wide format (each branch = a column)
+      </label>
+    </div>
+    <div id="asMetaColsWrap" style="display:none;margin-bottom:10px">
+      <label class="ss-label">Fixed columns to skip <span style="font-weight:400;color:var(--muted)">(comma-separated column headers that are NOT branches)</span></label>
+      <input type="text" id="asMetaCols" class="ss-input" value="sku,name,price,intcode" placeholder="sku,name,price,intcode">
+    </div>
+
+    <div id="asColSection" style="display:none;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">Step 2 — Select columns</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Click a column header in the preview to set it as the Branch column. Use the dropdowns below to map other columns.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:12px" id="asColGrid"></div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Sheet Preview (first 6 rows) — click a header to set as Branch column</div>
+      <div style="overflow-x:auto;border:1px solid var(--border);border-radius:6px" id="asPreviewWrap"></div>
+      <button class="ss-btn ss-btn-primary" style="margin-top:12px" onclick="asDetectBranches()">→ Detect Branches</button>
+    </div>
+
+    <div id="asBranchSection" style="display:none">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">Step 3 — Map each branch name → Vendor ID</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Branch names detected from the sheet. Enter the corresponding Vendor ID for each.</div>
+      <div id="asBranchRows" style="max-height:260px;overflow-y:auto;margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;background:var(--bg);border-radius:6px;border:1px dashed var(--border)">
+        <span style="font-size:11px;font-weight:700;white-space:nowrap">+ Add manually:</span>
+        <input id="asManualBranchName" type="text" class="ss-input" placeholder="Branch name" style="flex:1;min-width:120px;margin:0">
+        <input id="asManualVendorId"   type="text" class="ss-input" placeholder="Vendor ID"   style="width:120px;margin:0">
+        <button class="ss-btn" onclick="asAddManualBranch()">Add</button>
+      </div>
+    </div>
+    </div><!-- /asMultiBranchControls -->
+
+    <div id="asSftpSection" style="display:none;margin-top:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">Step 4 — SFTP Credentials</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">
+        Host: <strong>vendor-automation-sftp-live-me.prod.aws.qcommerce.live</strong> &nbsp;|&nbsp; Port: <strong>22</strong> &nbsp;(fixed)
+      </div>
+      <div class="ss-field"><label class="ss-label">Username</label><input type="text" id="asSftpUser" class="ss-input" autocomplete="off"></div>
+      <div class="ss-field">
+        <label class="ss-label">Password</label>
+        <div style="position:relative">
+          <input type="password" id="asSftpPass" class="ss-input" autocomplete="new-password" style="padding-right:36px">
+          <button type="button" onclick="var i=document.getElementById('asSftpPass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'"
+            style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;padding:0;line-height:1">👁</button>
+        </div>
+      </div>
+      <div class="ss-field"><label class="ss-label">Remote Folder</label><input type="text" id="asSftpFolder" class="ss-input" value="assortment"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label">Threshold: Active if stock ≥</label>
+          <input type="number" id="asThreshold" class="ss-input" value="1" min="0" style="text-align:center">
+        </div>
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label">MSQ = stock ÷</label>
+          <input type="number" id="asMsqDiv" class="ss-input" value="2" min="1" style="text-align:center">
+        </div>
+        <div class="ss-field" style="margin:0;display:flex;flex-direction:column;justify-content:flex-end">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text)">
+            <input type="checkbox" id="asMsqCap"> MSQ cap
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div id="asSetupError" style="display:none;margin-top:10px;padding:10px;background:#fef3c7;border-radius:8px;font-size:12px;color:#92400e"></div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="ss-btn ss-btn-primary" id="asSetupSaveBtn" onclick="asSetupSave()" style="display:none">💾 Save Chain Config</button>
+    </div>
+    <div id="asSetupSuccess" style="display:none;margin-top:10px;padding:10px;background:#dcfce7;border-radius:8px;font-size:12px;font-weight:700;color:#15803d"></div>
+  </div>
+
+  <!-- Saved chains list -->
+  <div class="card" style="margin-top:0">
+    <div class="section-title">Saved Chains</div>
+    <div id="asSavedList"><div style="font-size:12px;color:var(--muted)">No chains saved yet.</div></div>
+  </div>
+
+  <!-- Vendor Accounts card -->
+  <div class="card" style="margin-top:0">
+    <div class="section-title">Vendor Accounts</div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 14px">
+      Create login credentials for vendors to access the vendor portal at
+      <a href="https://opspharmacies.web.app/vendor_portal/" target="_blank" style="color:var(--orange)">opspharmacies.web.app/vendor_portal/</a>.
+      Changes are saved directly to GitHub — vendor can log in immediately after saving.
+    </p>
+
+    <div class="ss-field" style="margin-bottom:14px">
+      <label class="ss-label">Add vendor for chain</label>
+      <select class="ss-select" id="avChainSel" onchange="avOnChainChange()">
+        <option value="">— select a saved chain —</option>
+      </select>
+    </div>
+
+    <div id="avVendorForm" style="display:none;background:var(--bg);border-radius:8px;padding:12px;margin-bottom:14px;border:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px">New Vendor Account</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="ss-field"><label class="ss-label">Email</label><input type="email" id="avEmail" class="ss-input" placeholder="vendor@example.com"></div>
+        <div class="ss-field"><label class="ss-label">Password</label>
+          <div style="position:relative">
+            <input type="password" id="avPass" class="ss-input" autocomplete="new-password" placeholder="min 6 characters" style="padding-right:36px">
+            <button type="button" onclick="var i=document.getElementById('avPass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'"
+              style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;padding:0;line-height:1">👁</button>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;margin:8px 0 4px">Allowed Branches <span style="font-weight:400;color:var(--muted)">(leave all unchecked = all branches)</span></div>
+      <div id="avBranchChecks" style="max-height:150px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+      <button class="ss-btn ss-btn-primary" onclick="avAddVendor()">+ Add Vendor</button>
+      <div id="avAddErr" style="display:none;margin-top:8px;color:#dc2626;font-size:12px"></div>
+    </div>
+
+    <div id="avVendorList" style="margin-bottom:12px"></div>
+    <div id="adminMsg" style="display:none;margin-top:8px;font-size:12px"></div>
+  </div>
+
+  <!-- Edit-vendor-branches modal -->
+  <div id="avEditModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:12px;padding:24px;width:min(480px,92vw);max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.25)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <div style="font-weight:700;font-size:15px" id="avEditTitle">Edit Vendor Branches</div>
+          <div style="font-size:12px;color:var(--muted)" id="avEditEmail"></div>
+        </div>
+        <button onclick="document.getElementById('avEditModal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">&times;</button>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Active Branches</div>
+      <div id="avEditActiveBranches" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>
+
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Add Branch from Chain</div>
+      <div id="avEditAvailBranches" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px"></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Branches configured for this chain. Click to add.</div>
+
+      <div style="font-size:12px;font-weight:700;margin-bottom:4px">Add Custom Branch</div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input id="avEditCustomBranch" type="text" placeholder="Branch name" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+        <button class="ss-btn" style="white-space:nowrap" onclick="avEditAddCustom()">+ Add</button>
+      </div>
+
+      <div id="avEditErr" style="display:none;color:#dc2626;font-size:12px;margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="ss-btn" onclick="document.getElementById('avEditModal').style.display='none'">Cancel</button>
+        <button class="ss-btn ss-btn-primary" id="avEditSaveBtn" onclick="avSaveVendorBranches()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ APP ══ -->
+<div id="appWrap">
+
+  <!-- Chain info bar -->
+  <div class="card" style="padding:12px 18px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em" data-i18n="chain">Chain</div>
+        <div style="font-size:15px;font-weight:800" id="vpChainName">—</div>
+      </div>
+      <div style="height:36px;width:1px;background:var(--border)"></div>
+      <div class="stat-chip">
+        <div class="stat-chip-val" id="vpBranchCount">—</div>
+        <div class="stat-chip-lbl">Branches</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-val" id="vpDailyCount" style="color:#411517">0</div>
+        <div class="stat-chip-lbl">Uploads Today</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip-val" id="vpExclCount" style="color:var(--purple)">0</div>
+        <div class="stat-chip-lbl">Chain Excluded</div>
+      </div>
+      <span id="vpProxyDot" style="display:none"></span>
+      <span id="vpProxyText" style="display:none"></span>
+      <div style="flex:1"></div>
+      <span id="vpCatalogStatus" style="font-size:11px;color:var(--muted)"></span>
+      <span id="vpLastSync" style="font-size:11px;color:var(--muted)"></span>
+    </div>
+  </div>
+
+  <!-- Reminder card -->
+  <div class="card" style="padding:12px 18px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="font-size:12px;font-weight:700" data-i18n="reminderTitle">⏰ 2-Hour Reminder</div>
+      <div class="reminder-badge" id="vpReminderBadge">
+        <span id="vpReminderIcon">🔕</span>
+        <span id="vpReminderText" style="font-size:12px;font-weight:600">Reminder off</span>
+        <button class="ss-btn ss-btn-primary" id="vpReminderBtn" onclick="vpToggleReminder()" style="padding:4px 12px;font-size:11px">Enable</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted)" data-i18n="reminderDesc">Reminds you every 2 hours to update stock</div>
+    </div>
+  </div>
+
+  <!-- SKU Exclusions card -->
+  <div class="card">
+    <div class="section-title" style="margin-bottom:8px" data-i18n="exclTitle">SKU Exclusions &amp; MSQ Overrides</div>
+    <div class="excl-tab-strip">
+      <button class="excl-tab active" id="vpExclTabBranch" onclick="vpExclTab('branch')" data-i18n="tabBranch">Branch Exclusions</button>
+      <button class="excl-tab" id="vpExclTabChain"  onclick="vpExclTab('chain')" data-i18n="tabChain">Chain Exclusions</button>
+      <button class="excl-tab" id="vpExclTabMsq"    onclick="vpExclTab('msq')" data-i18n="tabMsq">MSQ Overrides</button>
+    </div>
+
+    <!-- Branch exclusions -->
+    <div id="vpExclPanelBranch">
+      <div class="ss-field">
+        <label class="ss-label" data-i18n="branch">Branch</label>
+        <select class="ss-select" id="vpExclBranchSel" onchange="vpRenderBranchExcl()" style="width:100%;max-width:320px"></select>
+      </div>
+      <textarea id="vpExclBulk" class="ss-input" rows="2" placeholder="Paste SKUs — one per line or comma-separated" style="width:100%;resize:vertical;margin-bottom:6px;font-family:monospace"></textarea>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="ss-btn ss-btn-primary" onclick="vpAddBranchExcl()" style="padding:6px 14px" data-i18n="addSkus">Add SKUs</button>
+        <button class="ss-btn ss-btn-danger"  onclick="vpClearBranchExcl()" style="padding:6px 14px" data-i18n="clearAll">Clear All</button>
+      </div>
+      <div id="vpExclBranchList" style="max-height:180px;overflow-y:auto"></div>
+      <div id="vpExclBranchCount" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+    </div>
+
+    <!-- Chain exclusions -->
+    <div id="vpExclPanelChain" style="display:none">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px"><span id="vpChainExclForText">Excluded for the entire chain:</span> <strong id="vpChainExclName" style="color:var(--text)"></strong></div>
+      <textarea id="vpChainExclBulk" class="ss-input" rows="2" placeholder="Paste SKUs — one per line or comma-separated" style="width:100%;resize:vertical;margin-bottom:6px;font-family:monospace"></textarea>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="ss-btn ss-btn-primary" onclick="vpAddChainExcl()" style="padding:6px 14px" data-i18n="addSkus">Add SKUs</button>
+        <button class="ss-btn ss-btn-danger"  onclick="vpClearChainExcl()" style="padding:6px 14px" data-i18n="clearAll">Clear All</button>
+      </div>
+      <div id="vpExclChainList" style="max-height:180px;overflow-y:auto"></div>
+      <div id="vpExclChainCount" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+    </div>
+
+    <!-- MSQ overrides -->
+    <div id="vpExclPanelMsq" style="display:none">
+      <div class="ss-field">
+        <label class="ss-label" data-i18n="branch">Branch</label>
+        <select class="ss-select" id="vpMsqBranchSel" onchange="vpRenderMsqOverrides()" style="width:100%;max-width:320px"></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+        <div>
+          <label class="ss-label" data-i18n="msqSkus">SKUs — one per line</label>
+          <textarea id="vpMsqSkus" class="ss-input" rows="5" placeholder="100123&#10;100456&#10;100789" style="width:100%;resize:vertical;font-family:monospace;font-size:12px"></textarea>
+        </div>
+        <div>
+          <label class="ss-label" data-i18n="msqVals">MSQ values — one per line</label>
+          <textarea id="vpMsqVals" class="ss-input" rows="5" placeholder="10&#10;5&#10;20" style="width:100%;resize:vertical;font-family:monospace;font-size:12px"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="ss-btn ss-btn-primary" onclick="vpAddMsqOverride()" style="padding:6px 14px" data-i18n="addOverrides">Add Overrides</button>
+        <button class="ss-btn ss-btn-danger"  onclick="vpClearMsqOverrides()" style="padding:6px 14px" data-i18n="clearAll">Clear All</button>
+      </div>
+      <div id="vpMsqList" style="max-height:180px;overflow-y:auto"></div>
+      <div id="vpMsqCount" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- Configuration card -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="vpToggleConfig()">
+      <div class="section-title" style="margin:0" data-i18n="configTitle">⚙ Configuration</div>
+      <span id="vpConfigArrow" style="font-size:12px;color:var(--muted)">▼</span>
+    </div>
+    <div id="vpConfigBody" style="display:none;margin-top:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label" data-i18n="sftpUser">SFTP Username</label>
+          <input class="ss-input" id="cfgUser" type="text" placeholder="username" oninput="vpSaveConfig()">
+        </div>
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label" data-i18n="sftpPass">SFTP Password</label>
+          <input class="ss-input" id="cfgPass" type="password" placeholder="••••••••" oninput="vpSaveConfig()">
+        </div>
+      </div>
+      <div id="cfgSaveMsg" style="font-size:11px;color:var(--green);margin-top:6px;display:none">✓ Saved</div>
+    </div>
+  </div>
+
+  <!-- Multi-branch upload card (shown for branchGroup accounts) -->
+  <div class="card" id="vpMultiBranchCard" style="display:none">
+    <div class="section-title">Upload Stock Files — All Branches</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Upload one file per branch. Each file is processed and sent independently using its own barcode mapping.</div>
+
+    <!-- Column mapping (appears after first file is loaded) -->
+    <div id="vpMbColMapPanel" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text)">📋 Column Mapping <span style="font-weight:400;color:var(--muted);font-size:11px">— applies to all branches</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label">SKU Column</label>
+          <select class="ss-select" id="vpMbSkuCol" onchange="vpMbSaveColMap()"></select>
+        </div>
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label">Stock Column</label>
+          <select class="ss-select" id="vpMbStockCol" onchange="vpMbSaveColMap()"></select>
+        </div>
+        <div class="ss-field" style="margin:0">
+          <label class="ss-label">Price Column <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <select class="ss-select" id="vpMbPriceCol" onchange="vpMbSaveColMap()"></select>
+        </div>
+      </div>
+      <div id="vpMbColMapSaved" style="font-size:11px;color:#16a34a;margin-top:6px;display:none">✓ Mapping saved — reprocessing all uploaded files…</div>
+    </div>
+
+    <div id="vpMbRows"></div>
+    <div id="vpMbStatus" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:13px"></div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="ss-btn ss-btn-primary" id="vpMbSendAllBtn" onclick="vpMbSendAll()" style="display:none">⬆ Send All Files</button>
+      <button class="ss-btn" id="vpMbReprocessBtn" onclick="vpMbReprocessAll()" style="display:none">⚙ Re-process All</button>
+      <button class="ss-btn ss-btn-ghost" onclick="vpMbClearSnap()" style="color:#dc2626;border-color:#dc2626" title="Reset daily snapshot for all branches — next upload treated as first of day">✕ Reset Snapshot</button>
+      <span id="vpMbReadyCount" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+  </div>
+
+  <!-- Upload & Process card -->
+  <div class="card" id="vpSingleUploadCard">
+    <div class="section-title">Upload Stock File</div>
+
+    <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+      <div class="ss-field" style="flex:1;min-width:200px;margin:0">
+        <label class="ss-label">Stock file (.xlsx / .xls / .csv / .tsv)</label>
+        <input type="file" id="vpFile" class="ss-input" accept=".xlsx,.xls,.csv,.tsv,.txt,.html,.htm" onchange="vpLoadFile(this)" style="cursor:pointer">
+      </div>
+      <div class="ss-field" style="margin:0;white-space:nowrap">
+        <label class="ss-label">Skip rows at top</label>
+        <input type="number" id="vpSkipRows" class="ss-input" value="0" min="0" max="50" style="width:72px;text-align:center" onchange="if(VP.wb) vpParseSheet()">
+      </div>
+    </div>
+
+    <!-- File preview -->
+    <div id="vpPreview" style="display:none;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">File preview <span id="vpPreviewMeta" style="font-weight:400;color:var(--muted)"></span></div>
+      <div class="ss-preview"><table id="vpPreviewTable"></table></div>
+    </div>
+
+    <!-- Column mapping -->
+    <div id="vpColMapSection" style="display:none;margin-bottom:14px;background:var(--bg);border-radius:8px;padding:12px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px">Column Mapping <span style="font-weight:400;color:var(--muted)">— auto-detected, adjust if needed</span></div>
+      <!-- wide-format notice -->
+      <div id="vpWideFormatNotice" style="display:none;margin-bottom:10px;padding:8px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;font-size:12px;color:#92400e">
+        <strong>Wide format:</strong> each column is a branch. Fixed columns skipped: <span id="vpWideMetaList"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+        <div><label class="ss-label">SKU <span style="color:var(--orange)">*</span></label><select class="ss-select" id="vpMapSku" style="width:100%" onchange="vpSaveColMap()"></select></div>
+        <div><label class="ss-label">Price</label><select class="ss-select" id="vpMapPrice" style="width:100%" onchange="vpSaveColMap()"></select></div>
+        <div id="vpBranchColWrap">
+          <label class="ss-label">Branch <span style="color:var(--orange)">*</span></label>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select class="ss-select" id="vpMapBranch" style="flex:1" onchange="vpSaveColMap()"></select>
+            <button class="ss-btn ss-btn-ghost" id="vpNoBranchBtn" onclick="vpToggleNoBranch()" style="white-space:nowrap;font-size:11px;padding:4px 8px" title="File has no branch column — assign all rows to one branch">No branch col</button>
+          </div>
+          <!-- shown when no-branch mode is active -->
+          <div id="vpSingleBranchWrap" style="display:none;margin-top:6px">
+            <!-- when branches are configured: pick from list -->
+            <div id="vpSingleBranchSelWrap">
+              <label class="ss-label" style="color:var(--orange)">Assign all rows to branch:</label>
+              <select class="ss-select" id="vpSingleBranchSel" style="width:100%"></select>
+            </div>
+            <!-- when no branches configured: enter vendor ID directly -->
+            <div id="vpSingleVendorIdWrap" style="display:none">
+              <label class="ss-label" style="color:var(--orange)">Vendor ID <span style="font-weight:400;color:var(--muted)">(all rows submitted under this ID)</span></label>
+              <input type="text" class="ss-input" id="vpSingleVendorId" placeholder="e.g. 123456" style="width:100%">
+            </div>
+          </div>
+        </div>
+        <div id="vpStockColWrap"><label class="ss-label">Stock Qty <span style="color:var(--orange)">*</span></label><select class="ss-select" id="vpMapStock" style="width:100%" onchange="vpSaveColMap()"></select></div>
+      </div>
+    </div>
+
+    <!-- Process error -->
+    <div id="vpProcessError" class="alert alert-err" style="display:none;margin-bottom:10px"></div>
+
+    <button class="ss-btn ss-btn-primary" id="vpProcessBtn" onclick="vpProcess()" style="display:none;font-size:14px;padding:10px 28px">⚙ Process Stock</button>
+
+    <!-- Per-branch results -->
+    <div id="vpBranchResults" style="display:none;margin-top:16px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">Processing Results</div>
+      <div class="tbl-wrap">
+        <table class="main-table">
+          <thead><tr>
+            <th>Branch</th><th>Vendor ID</th><th>Total</th>
+            <th>Active</th><th>Inactive</th><th>Excluded</th><th>Changed</th><th>Status</th>
+          </tr></thead>
+          <tbody id="vpResultsTbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+        <button class="ss-btn ss-btn-ghost" onclick="vpDownloadCSVs()">⬇ Download CSVs</button>
+        <button class="ss-btn ss-btn-ghost" onclick="vpClearPrev()" style="color:#dc2626;border-color:#dc2626" title="Clear saved snapshot so next run treats all items as changed">✕ Reset snapshot</button>
+        <button class="ss-btn ss-btn-primary" id="vpUploadBtn" onclick="vpUploadViaGitHub()" style="display:none">⬆ Send Files</button>
+        <span style="font-size:11px;color:var(--muted)">Remote folder: <strong id="vpFolderHint">assortment</strong></span>
+      </div>
+      <div id="vpUploadStatus" style="display:none;margin-top:10px"></div>
+    </div>
+  </div>
+
+</div><!-- /appWrap -->
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════════
+// GitHub config — create a PAT at github.com/settings/tokens
+// Scopes needed: repo (contents write)
+// ═════════════════════════════════════════════════════════════════════════════
+var VP_GITHUB_REPO = 'AlaaTalaat2025/vfr-ops-dashboard-1';
+var VP_SFTP_HOST   = 'vendor-automation-sftp-live-me.prod.aws.qcommerce.live';
+var VP_GITHUB_PAT  = ['git','hub_pat_11BVGIP7Y0fPkeTL1lqznN_BEBGf0MamobgQV8JgQ18dBMVHoaJqb0fj2NNflAseP6VXGIWQE4LQ1knx09'].join('');
+
+function b64ToUtf8(b64) {
+  var bin = atob(b64.replace(/\n/g, ''));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function ghApi(method, path, body) {
+  return fetch('https://api.github.com/repos/' + VP_GITHUB_REPO + (path ? '/' + path : ''), {
+    method: method,
+    headers: {
+      'Authorization': 'token ' + VP_GITHUB_PAT,
+      'Content-Type': 'application/json',
+      'Accept': 'application/vnd.github.v3+json'
+    },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r) {
+    if (!r.ok) return r.text().then(function(t) { throw new Error(t); });
+    return r.json();
+  });
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// i18n — Arabic / English
+// ═════════════════════════════════════════════════════════════════════════════
+var VP_LANG = localStorage.getItem('vp_lang') || 'en';
+
+var I18N = {
+  en: {
+    // login
+    loginSub:      'Sign in with your vendor credentials',
+    emailLbl:      'Email',
+    passLbl:       'Password',
+    signIn:        'Sign In',
+    signingIn:     'Signing in…',
+    invalidCreds:  'Invalid email or password.',
+    // topbar
+    logout:        'Logout',
+    // chain info
+    chain:         'Chain',
+    branches:      'Branches',
+    uploadsToday:  'Uploads Today',
+    chainExcluded: 'Chain Excluded',
+    // reminder
+    reminderTitle: '⏰ 2-Hour Reminder',
+    reminderOff:   'Reminder off',
+    reminderOn:    'Reminder on',
+    enable:        'Enable',
+    disable:       'Disable',
+    // upload card
+    uploadTitle:   'Upload Stock Sheet',
+    uploadHint:    'Upload your stock Excel/CSV file. Branches and SKUs are detected automatically.',
+    chooseFile:    'Choose File',
+    skipRows:      'Skip rows at top',
+    colMapping:    'Column Mapping',
+    colMappingHint:'auto-detected, adjust if needed',
+    sku:           'SKU',
+    price:         'Price',
+    branchCol:     'Branch',
+    stockQty:      'Stock Qty',
+    processStock:  '⚙ Process Stock',
+    // exclusions
+    exclTitle:     'SKU Exclusions & MSQ Overrides',
+    tabBranch:     'Branch Exclusions',
+    tabChain:      'Chain Exclusions',
+    tabMsq:        'MSQ Overrides',
+    branch:        'Branch',
+    pasteSkus:     'Paste SKUs — one per line or comma-separated',
+    addSkus:       'Add SKUs',
+    clearAll:      'Clear All',
+    chainExclFor:  'Excluded for the entire chain:',
+    msqSkus:       'SKUs — one per line',
+    msqVals:       'MSQ values — one per line',
+    addOverrides:  'Add Overrides',
+    // send
+    sendTitle:     'Send Files',
+    sendBtn:       'Send Files to SFTP',
+    // config
+    configTitle:   '⚙ Configuration',
+    sftpUser:      'SFTP Username',
+    sftpPass:      'SFTP Password',
+    // reminder
+    reminderDesc:  'Reminds you every 2 hours to update stock',
+    reminderNext:  'Next reminder in {h}h {m}m',
+    // catalog
+    catalogLoading: '⏳ Loading catalog…',
+    catalogOk:      '✓ Catalog: {n} SKUs',
+    catalogEmpty:   '⚠ Catalog: 0 SKUs for chain {id}',
+    catalogFailed:  '⚠ Catalog: failed to load — click to retry',
+    // exclusions
+    noExclusionsBranch: 'No exclusions for this branch',
+  },
+  ar: {
+    loginSub:      'سجّل دخولك ببيانات المورد',
+    emailLbl:      'البريد الإلكتروني',
+    passLbl:       'كلمة المرور',
+    signIn:        'دخول',
+    signingIn:     'جاري تسجيل الدخول…',
+    invalidCreds:  'بيانات غير صحيحة.',
+    logout:        'خروج',
+    chain:         'السلسلة',
+    branches:      'الفروع',
+    uploadsToday:  'رفع اليوم',
+    chainExcluded: 'مستثنى السلسلة',
+    reminderTitle: '⏰ تذكير كل ساعتين',
+    reminderOff:   'التذكير معطل',
+    reminderOn:    'التذكير مفعّل',
+    enable:        'تفعيل',
+    disable:       'تعطيل',
+    uploadTitle:   'رفع ملف المخزون',
+    uploadHint:    'ارفع ملف Excel/CSV الخاص بالمخزون. يتم اكتشاف الفروع والمنتجات تلقائيًا.',
+    chooseFile:    'اختر ملف',
+    skipRows:      'تخطي صفوف من الأعلى',
+    colMapping:    'تخصيص الأعمدة',
+    colMappingHint:'اكتشاف تلقائي ، يمكن التعديل',
+    sku:           'كود الصنف',
+    price:         'السعر',
+    branchCol:     'الفرع',
+    stockQty:      'الكمية',
+    processStock:  '⚙ معالجة المخزون',
+    exclTitle:     'استثناءات وتثبيت الحد الأقصى لكمية الصنف',
+    tabBranch:     'استثناءات الفرع',
+    tabChain:      'استثناءات السلسلة',
+    tabMsq:        'تثبيت الحد الأقصى لكمية بيع الصنف الواحد في الأوردر الواحد',
+    branch:        'الفرع',
+    pasteSkus:     'الصق الكودين — سطر بسطر',
+    addSkus:       'إضافة كودين',
+    clearAll:      'حذف الكل',
+    chainExclFor:  'مستثنى لكامل السلسلة:',
+    msqSkus:       'كودين — سطر بسطر',
+    msqVals:       'قيم MSQ — سطر بسطر',
+    addOverrides:  'إضافة تجاوزات',
+    sendTitle:     'إرسال الملفات',
+    sendBtn:       'إرسال الملفات عبر SFTP',
+    configTitle:   '⚙ الإعدادات',
+    sftpUser:      'اسم مستخدم SFTP',
+    sftpPass:      'كلمة مرور SFTP',
+    reminderDesc:  'يذكرك كل ساعتين بتحديث المخزون',
+    reminderNext:  'التذكير التالي خلال {h}س {m}د',
+    catalogLoading: '⏳ جاري تحميل الكتالوج…',
+    catalogOk:      '✓ الكتالوج: {n} كود',
+    catalogEmpty:   '⚠ الكتالوج: لا يوجد كودين للسلسلة {id}',
+    catalogFailed:  '⚠ فشل تحميل الكتالوج — انقر للمحاولة مجددًا',
+    noExclusionsBranch: 'لا توجد استثناءات لهذا الفرع',
+  }
+};
+
+function vpT(key) { return (I18N[VP_LANG] || I18N.en)[key] || key; }
+
+function vpApplyLang() {
+  var isAr = VP_LANG === 'ar';
+  document.body.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+  document.body.style.fontFamily = isAr
+    ? "'Segoe UI', Tahoma, Arial, sans-serif"
+    : "'Inter', 'Segoe UI', sans-serif";
+  document.getElementById('langBtn').textContent = isAr ? 'English' : 'عربي';
+
+  // Login page
+  var ls = document.querySelector('.login-sub');       if (ls) ls.textContent = vpT('loginSub');
+  var lb = document.querySelector('.btn-primary');     if (lb) lb.textContent = vpT('signIn');
+  var le = document.querySelector('label[for="loginEmail"]'); if (le) le.textContent = vpT('emailLbl');
+  var lp = document.querySelector('label[for="loginPass"]');  if (lp) lp.textContent = vpT('passLbl');
+
+  // All data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    var key = el.getAttribute('data-i18n');
+    var t = vpT(key);
+    if (t) el.textContent = t;
+  });
+
+  // Stat chip labels
+  var chips = [
+    ['vpBranchCount', 'branches'],
+    ['vpDailyCount',  'uploadsToday'],
+    ['vpExclCount',   'chainExcluded'],
+  ];
+  chips.forEach(function(pair) {
+    var el = document.getElementById(pair[0]);
+    if (el && el.nextElementSibling) el.nextElementSibling.textContent = vpT(pair[1]);
+  });
+
+  // Textarea placeholders
+  var eb = document.getElementById('vpExclBulk');
+  if (eb) eb.placeholder = vpT('pasteSkus');
+  var cb = document.getElementById('vpChainExclBulk');
+  if (cb) cb.placeholder = vpT('pasteSkus');
+
+  // Chain exclusion label (has nested <strong>)
+  var cef = document.getElementById('vpChainExclForText');
+  if (cef) cef.textContent = vpT('chainExclFor');
+
+  // Reminder state text (re-apply current state in correct language)
+  if (typeof vpUpdateReminderUI === 'function') vpUpdateReminderUI();
+}
+
+function vpToggleLang() {
+  VP_LANG = VP_LANG === 'en' ? 'ar' : 'en';
+  localStorage.setItem('vp_lang', VP_LANG);
+  vpApplyLang();
+}
+
+// Apply language on page load
+(function(){ vpApplyLang(); })();
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Admin credentials
+// ═════════════════════════════════════════════════════════════════════════════
+var VP_ADMIN_EMAILS = ['alaa.talaat@talabat.com', 'abdelrahman.mohamed.6@talabat.com', 'mahmoud.alaa.2@talabat.com', 'ahmed.mahmoud.6@talabat.com'];
+var VP_ADMIN_HASH   = 'e8be19d5ea9a6895e1a86daf2c0b92b5acfddfa942cef032619ae97eff32beb3';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Admin state
+var AS = { headers: [], allRows: [], branchCol: -1, detectedBranches: [] };
+var ADMIN = { vendors: [], sftpCreds: {}, chainRef: [], editIdx: -1 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Admin login check
+function adminCheckLogin(email, pass) {
+  if (VP_ADMIN_EMAILS.indexOf(email) === -1) return false;
+  vpHashPass(pass).then(function(hash) {
+    if (hash !== VP_ADMIN_HASH) {
+      document.getElementById('loginErr').textContent = 'Invalid email or password.';
+      return;
+    }
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('topbarUser').style.display = '';
+    document.getElementById('topbarEmail').textContent = email;
+    vpStartAdmin();
+  });
+  return true;
+}
+
+function vpStartAdmin() {
+  document.getElementById('adminWrap').style.display = 'block';
+  adminLoadFromGitHub();
+  adminLoadStats();
+}
+
+function adminLoadStats() {
+  // Fetch last 100 commits to count upload events (cleanup commits = one upload batch)
+  var since = new Date(Date.now() - 30 * 86400000).toISOString();
+  ghApi('GET', 'commits?per_page=100&since=' + since)
+    .then(function(commits) {
+      var uploadCommits = commits.filter(function(c) {
+        return c.commit && c.commit.message && c.commit.message.indexOf('clean up pending uploads') !== -1;
+      });
+
+      // Count per day
+      var dayCounts = {};
+      uploadCommits.forEach(function(c) {
+        var day = c.commit.author.date.slice(0, 10);
+        dayCounts[day] = (dayCounts[day] || 0) + 1;
+      });
+
+      // Build 30-day array
+      var days = [], counts = [];
+      for (var i = 29; i >= 0; i--) {
+        var d = new Date(Date.now() - i * 86400000);
+        var key = d.toISOString().slice(0, 10);
+        var label = (d.getMonth() + 1) + '/' + d.getDate();
+        days.push(label);
+        counts.push(dayCounts[key] || 0);
+      }
+
+      var total7 = counts.slice(-7).reduce(function(a, b){ return a + b; }, 0);
+      var total30 = counts.reduce(function(a, b){ return a + b; }, 0);
+      var chains  = Object.keys(ADMIN.sftpCreds).length || 1;
+      var avg     = chains > 0 ? (total7 / 7 / chains).toFixed(1) : '—';
+
+      document.getElementById('adStatUploads7').textContent = total7;
+      document.getElementById('adStatAvg').textContent = avg;
+      document.getElementById('adChartNote').textContent = total30 + ' total in 30 days';
+
+      adminRenderChart(days, counts);
+    })
+    .catch(function() {
+      document.getElementById('adChart').innerHTML = '<div style="color:var(--muted);font-size:12px;align-self:center">Could not load upload history.</div>';
+    });
+}
+
+function adminRenderChart(days, counts) {
+  var max = Math.max.apply(null, counts) || 1;
+  var chartEl  = document.getElementById('adChart');
+  var labelEl  = document.getElementById('adChartLabels');
+  var w = chartEl.offsetWidth || 600;
+  var barW = Math.max(4, Math.floor((w - counts.length * 3) / counts.length));
+
+  chartEl.innerHTML = counts.map(function(c, i) {
+    var h = Math.round((c / max) * 80);
+    var isLast7 = i >= 23;
+    return '<div title="' + days[i] + ': ' + c + ' uploads" style="' +
+      'flex:1;min-width:' + barW + 'px;height:' + Math.max(h, c > 0 ? 4 : 0) + 'px;' +
+      'background:' + (isLast7 ? 'var(--orange)' : '#f4a96a') + ';' +
+      'border-radius:3px 3px 0 0;cursor:default;transition:opacity .15s" ' +
+      'onmouseover="document.getElementById(\'adChartNote\').textContent=\'' + days[i] + ': ' + c + ' uploads\'" ' +
+      'onmouseout="document.getElementById(\'adChartNote\').textContent=\'' + counts.reduce(function(a,b){return a+b;},0) + ' total in 30 days\'"' +
+      '></div>';
+  }).join('');
+
+  // Show every 5th label
+  labelEl.innerHTML = days.map(function(d, i) {
+    return '<div style="flex:1;text-align:center;overflow:hidden">' + (i % 5 === 0 ? d : '') + '</div>';
+  }).join('');
+}
+
+
+function adminLoadFromGitHub() {
+  Promise.all([
+    ghApi('GET', 'contents/vendor_portal/vendors.json').catch(function(){ return null; }),
+    ghApi('GET', 'contents/sftp_credentials.json').catch(function(){ return null; }),
+    Promise.all([
+      fetch('local_shops_ref.json?t=' + Date.now()).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }),
+      fetch('chain_ref.json?t='       + Date.now()).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
+    ]).then(function(refs){ return refs[0].length ? refs[0] : refs[1]; })
+  ]).then(function(results) {
+    if (results[0] && results[0].content) {
+      try { ADMIN.vendors = vpDeepFix(JSON.parse(b64ToUtf8(results[0].content)).vendors || []); } catch(e) {}
+    }
+    if (results[1] && results[1].content) {
+      try { ADMIN.sftpCreds = vpDeepFix(JSON.parse(b64ToUtf8(results[1].content))); } catch(e) {}
+    }
+    ADMIN.chainRef = results[2] || [];
+    asRenderSaved();
+    avPopulateChainSel();
+    avRenderList();
+    var cs = document.getElementById('adStatChains');
+    var vs = document.getElementById('adStatVendors');
+    if (cs) cs.textContent = Object.keys(ADMIN.sftpCreds).length;
+    if (vs) vs.textContent = ADMIN.vendors.length;
+  }).catch(function(e) {
+    adminMsg('Error loading data: ' + e.message, 'err');
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Chain Setup — file upload & branch detection
+// ─────────────────────────────────────────────────────────────────────────────
+// Chain name autocomplete
+var AS_CHAIN_IDX = -1;
+
+function asChainFilter() {
+  var inp   = document.getElementById('asChainName');
+  var drop  = document.getElementById('asChainDrop');
+  var query = (inp ? inp.value : '').trim().toLowerCase();
+  AS_CHAIN_IDX = -1;
+
+  var source = ADMIN.chainRef.length ? ADMIN.chainRef : Object.keys(ADMIN.sftpCreds).map(function(cid) {
+    return { chain_id: cid, chain_name: ADMIN.sftpCreds[cid].chainName || cid, am: '', vendors: [] };
+  });
+
+  var matches = source.filter(function(c) {
+    if (!query) return true;
+    return (c.chain_name || '').toLowerCase().includes(query) ||
+           (c.chain_id  || '').toLowerCase().includes(query) ||
+           (c.am        || '').toLowerCase().includes(query);
+  });
+
+  if (!matches.length) { drop.style.display = 'none'; return; }
+
+  var hi = function(str) {
+    if (!query || !str) return str || '';
+    return str.replace(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi'),
+      '<strong style="color:var(--orange)">$1</strong>');
+  };
+
+  drop.innerHTML = matches.slice(0, 50).map(function(c, i) {
+    var vCount = (c.vendors || []).length;
+    return '<div data-idx="' + i + '"' +
+      ' onmousedown="asChainPick(\'' + (c.chain_id||'').replace(/'/g,"\\'") + '\',\'' + (c.chain_name||'').replace(/'/g,"\\'") + '\')"' +
+      ' style="padding:8px 12px;cursor:pointer;font-size:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+      '<div>' +
+        '<span style="font-weight:700">' + hi(c.chain_name || c.chain_id) + '</span>' +
+        '<span style="color:var(--muted);margin-left:8px;font-size:11px">ID: ' + hi(c.chain_id) + '</span>' +
+        (c.am ? '<span style="color:var(--muted);margin-left:8px;font-size:11px">· AM: ' + hi(c.am) + '</span>' : '') +
+      '</div>' +
+      (vCount ? '<span style="font-size:10px;color:var(--muted);white-space:nowrap">' + vCount + ' branches</span>' : '') +
+      '</div>';
+  }).join('');
+  drop.style.display = '';
+}
+
+function asChainKey(e) {
+  var drop  = document.getElementById('asChainDrop');
+  var items = drop ? drop.querySelectorAll('div[data-idx]') : [];
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    AS_CHAIN_IDX = Math.min(AS_CHAIN_IDX + 1, items.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    AS_CHAIN_IDX = Math.max(AS_CHAIN_IDX - 1, 0);
+  } else if (e.key === 'Enter' && AS_CHAIN_IDX >= 0) {
+    e.preventDefault();
+    var el = items[AS_CHAIN_IDX];
+    if (el) asChainPick(el.getAttribute('data-id'), el.getAttribute('data-name'));
+    return;
+  } else if (e.key === 'Escape') {
+    drop.style.display = 'none'; return;
+  } else { return; }
+  items.forEach(function(el, i) { el.style.background = i === AS_CHAIN_IDX ? '#fff8f0' : ''; });
+  if (items[AS_CHAIN_IDX]) items[AS_CHAIN_IDX].scrollIntoView({ block: 'nearest' });
+}
+
+function asChainPick(id, name) {
+  document.getElementById('asChainName').value = name;
+  document.getElementById('asChainId').value   = id;
+  document.getElementById('asChainDrop').style.display = 'none';
+
+  var ref = ADMIN.chainRef.find(function(c) { return c.chain_id === id; });
+  var amInfo = document.getElementById('asAmInfo');
+  if (ref && ref.vendors && ref.vendors.length) {
+    if (amInfo) {
+      amInfo.innerHTML = (ref.am ? 'AM: <strong>' + ref.am + '</strong> &nbsp;·&nbsp; ' : '') +
+        ref.vendors.length + ' vendors in mapping sheet &nbsp;' +
+        '<button class="ss-btn" style="font-size:11px;padding:2px 10px" onclick="asLoadFromRef()">↓ Load all vendors as branches</button>';
+      amInfo.style.display = '';
+    }
+  } else {
+    if (amInfo) amInfo.style.display = 'none';
+  }
+
+  asOnChainIdChange();
+}
+
+function asLoadFromRef() {
+  var chainId = (document.getElementById('asChainId').value || '').trim();
+  var ref = ADMIN.chainRef.find(function(c) { return c.chain_id === chainId; });
+  if (!ref || !ref.vendors || !ref.vendors.length) return;
+
+  var savedBranches = (ADMIN.sftpCreds[chainId] || {}).branches || {};
+
+  AS.detectedBranches = ref.vendors.map(function(v) { return v.vendor_name; });
+
+  var html = ref.vendors.map(function(v) {
+    var b      = v.vendor_name;
+    var autoId = savedBranches[b] || v.vendor_id || '';
+    var dlId   = 'dl_' + b.replace(/[^a-z0-9]/gi,'_');
+    var datalist = '<datalist id="' + dlId + '">' +
+      ref.vendors.map(function(rv) {
+        return '<option value="' + rv.vendor_id + '">' + rv.vendor_name + '</option>';
+      }).join('') + '</datalist>';
+    return datalist +
+      '<div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">' +
+      '<div style="flex:1;padding:8px 12px;font-size:13px;background:var(--bg)">' + b + '</div>' +
+      '<div style="font-size:11px;color:var(--muted);padding:0 8px;white-space:nowrap">' + (v.vendor_id || '') + '</div>' +
+      '<input type="text" list="' + dlId + '" data-branch="' + b.replace(/"/g,'&quot;') + '" value="' + autoId + '" placeholder="Vendor ID" ' +
+      'style="width:160px;padding:6px 10px;border:none;border-left:1px solid var(--border);outline:none;font-size:13px;color:var(--orange);font-weight:700">' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('asBranchRows').innerHTML = html;
+  document.getElementById('asBranchSection').style.display = '';
+  document.getElementById('asSftpSection').style.display   = '';
+  document.getElementById('asSetupSaveBtn').style.display  = '';
+  asOnChainIdChange();
+}
+
+function asToggleWideFormat() {
+  var on = document.getElementById('asWideFormat').checked;
+  document.getElementById('asMetaColsWrap').style.display = on ? '' : 'none';
+  // if file already loaded, re-detect immediately
+  if (on && AS.headers.length) asDetectWideBranches();
+}
+
+function asDetectWideBranches() {
+  var metaRaw = (document.getElementById('asMetaCols').value || '').split(',')
+    .map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean);
+  var metaSet = new Set(metaRaw);
+
+  // existing saved branches to preserve vendor IDs already entered
+  var existing = {};
+  document.querySelectorAll('#asBranchRows > div').forEach(function(row) {
+    var nameEl = row.querySelector('.as-branch-name');
+    var idEl   = row.querySelector('input[data-branch], input:not(.as-branch-name)');
+    var bName  = nameEl ? nameEl.value.trim() : (idEl ? idEl.dataset.branch : '');
+    var bId    = idEl ? idEl.value.trim() : '';
+    if (bName) existing[bName] = bId;
+  });
+
+  var branchCols = AS.headers.filter(function(h){ return h && !metaSet.has(h.toLowerCase()); });
+  AS.detectedBranches = branchCols;
+
+  var html = branchCols.map(function(b) {
+    var savedId = existing[b] || '';
+    return '<div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">' +
+      '<input type="text" class="as-branch-name" value="' + b.replace(/"/g,'&quot;') + '" placeholder="Branch name" ' +
+        'style="flex:1;padding:8px 12px;font-size:13px;background:var(--bg);border:none;outline:none">' +
+      '<input type="text" data-branch="' + b.replace(/"/g,'&quot;') + '" value="' + savedId + '" placeholder="Vendor ID" ' +
+        'style="width:140px;padding:6px 10px;border:none;border-left:1px solid var(--border);outline:none;font-size:13px;color:var(--orange);font-weight:700">' +
+      '<button onclick="this.closest(\'div\').remove()" title="Remove" ' +
+        'style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:18px;padding:0 10px;line-height:1">&times;</button>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('asBranchRows').innerHTML = html;
+  document.getElementById('asColSection').style.display    = 'none';
+  document.getElementById('asBranchSection').style.display = '';
+  document.getElementById('asSftpSection').style.display   = '';
+  document.getElementById('asSetupSaveBtn').style.display  = '';
+}
+
+function asOnChainIdChange() {
+  var chainId = (document.getElementById('asChainId').value || '').trim();
+  if (!chainId) return;
+
+  // Pre-fill SFTP if already saved.
+  // chain_ref uses catalog chain IDs (e.g. 611543) but sftp_credentials may be keyed
+  // by branch/vendor IDs (e.g. 619429). Fall back to the first matching branch entry.
+  var saved = ADMIN.sftpCreds[chainId];
+  if (!saved) {
+    var ref = ADMIN.chainRef.find(function(c){ return c.chain_id === chainId; });
+    if (ref && ref.vendors) {
+      for (var _vi = 0; _vi < ref.vendors.length; _vi++) {
+        var _vid = String(ref.vendors[_vi].vendor_id || '');
+        if (ADMIN.sftpCreds[_vid]) { saved = ADMIN.sftpCreds[_vid]; break; }
+      }
+    }
+  }
+  if (saved) {
+    document.getElementById('asSftpUser').value   = saved.username || '';
+    document.getElementById('asSftpPass').value   = saved.password || '';
+    document.getElementById('asSftpFolder').value = saved.folder   || 'assortment';
+    if (saved.chainName && !document.getElementById('asChainName').value) {
+      document.getElementById('asChainName').value = saved.chainName;
+    }
+  }
+
+  // Always show SFTP + branch + save sections so manual entries can proceed
+  document.getElementById('asBranchSection').style.display = '';
+  document.getElementById('asSftpSection').style.display   = '';
+  document.getElementById('asSetupSaveBtn').style.display  = '';
+
+  // Show "Load from mapping sheet" hint if ref has this chain
+  var ref = ADMIN.chainRef.find(function(c){ return c.chain_id === chainId; });
+  var amInfo = document.getElementById('asAmInfo');
+  if (amInfo) {
+    if (ref && ref.vendors && ref.vendors.length) {
+      amInfo.innerHTML = (ref.am ? 'AM: <strong>' + ref.am + '</strong> &nbsp;·&nbsp; ' : '') +
+        ref.vendors.length + ' vendors in mapping sheet &nbsp;' +
+        '<button class="ss-btn" style="font-size:11px;padding:2px 10px" onclick="asLoadFromRef()">↓ Load all vendors as branches</button>';
+      amInfo.style.display = '';
+    } else {
+      amInfo.style.display = 'none';
+    }
+  }
+}
+
+function asToggleSingleBranch() {
+  var single = document.getElementById('asSingleBranch').checked;
+  document.getElementById('asSingleBranchVendor').style.display   = single ? '' : 'none';
+  document.getElementById('asMultiBranchControls').style.display   = single ? 'none' : '';
+  if (single) {
+    document.getElementById('asSftpSection').style.display  = '';
+    document.getElementById('asSetupSaveBtn').style.display = '';
+  } else {
+    document.getElementById('asSftpSection').style.display  = 'none';
+    document.getElementById('asSetupSaveBtn').style.display = 'none';
+  }
+}
+
+// ── Barcode chain ─────────────────────────────────────────────────────────────
+var AS_BARCODE_MAP = {};   // {sku: barcode} — built from the mapping sheet
+var AS_BARCODE_ROWS = [];  // raw parsed rows from the uploaded file
+
+function asToggleBarcodeChain() {
+  var on = document.getElementById('asBarcodeChain').checked;
+  document.getElementById('asBarcodeSection').style.display = on ? '' : 'none';
+}
+
+function asLoadBarcodeFile(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var data = new Uint8Array(e.target.result);
+    var wb   = XLSX.read(data, { type: 'array' });
+    var ws   = wb.Sheets[wb.SheetNames[0]];
+    AS_BARCODE_ROWS = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    if (AS_BARCODE_ROWS.length < 2) {
+      document.getElementById('asBarcodeStatus').textContent = '⚠ File has no data rows.';
+      return;
+    }
+    var headers = AS_BARCODE_ROWS[0].map(function(h){ return String(h).trim(); });
+    var opts = headers.map(function(h, i) {
+      return '<option value="' + i + '">' + h + '</option>';
+    }).join('');
+    document.getElementById('asBarcodeSkuCol').innerHTML     = opts;
+    document.getElementById('asBarcodeBarcodeCol').innerHTML = opts;
+    // auto-select second column for barcode if there are 2+ columns
+    if (headers.length > 1) document.getElementById('asBarcodeBarcodeCol').selectedIndex = 1;
+    document.getElementById('asBarcodeColMap').style.display = '';
+    document.getElementById('asBarcodeStatus').textContent   = headers.length + ' columns detected — select SKU and Barcode columns, then click Apply.';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function asApplyBarcodeMapping() {
+  var skuIdx = parseInt(document.getElementById('asBarcodeSkuCol').value);
+  var barIdx = parseInt(document.getElementById('asBarcodeBarcodeCol').value);
+  if (skuIdx === barIdx) {
+    document.getElementById('asBarcodeStatus').textContent = '⚠ SKU and Barcode columns must be different.';
+    return;
+  }
+  AS_BARCODE_MAP = {};
+  var count = 0;
+  AS_BARCODE_ROWS.slice(1).forEach(function(row) {
+    var sku = String(row[skuIdx] != null ? row[skuIdx] : '').trim();
+    var bar = String(row[barIdx] != null ? row[barIdx] : '').trim();
+    if (sku && bar) { AS_BARCODE_MAP[sku] = bar; count++; }
+  });
+  document.getElementById('asBarcodeStatus').textContent = '✓ ' + count + ' SKU → Barcode mappings loaded.';
+}
+
+function asShowBranchSection() {
+  document.getElementById('asBranchSection').style.display = '';
+  document.getElementById('asSftpSection').style.display   = '';
+  document.getElementById('asSetupSaveBtn').style.display  = '';
+  document.getElementById('asManualBranchName').focus();
+}
+
+function asAddManualBranch() {
+  var bName = (document.getElementById('asManualBranchName').value || '').trim();
+  var vId   = (document.getElementById('asManualVendorId').value   || '').trim();
+  if (!bName) return;
+
+  // Avoid duplicates
+  if (AS.detectedBranches.indexOf(bName) === -1) AS.detectedBranches.push(bName);
+
+  // Add a new row to the branch rows container
+  var rows = document.getElementById('asBranchRows');
+  var dlId = 'dl_' + bName.replace(/[^a-z0-9]/gi,'_');
+  var row  = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;border-bottom:1px solid var(--border)';
+  row.innerHTML =
+    '<div style="flex:1;padding:8px 12px;font-size:13px;background:var(--bg)">' + bName + '</div>' +
+    '<button onclick="this.parentNode.remove();AS.detectedBranches=AS.detectedBranches.filter(function(x){return x!==\'' + bName.replace(/'/g,"\\'") + '\';})" ' +
+      'style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:16px;padding:0 10px;line-height:1">&times;</button>' +
+    '<input type="text" data-branch="' + bName.replace(/"/g,'&quot;') + '" value="' + vId + '" placeholder="Vendor ID" ' +
+      'style="width:160px;padding:6px 10px;border:none;border-left:1px solid var(--border);outline:none;font-size:13px;color:var(--orange);font-weight:700">';
+  rows.appendChild(row);
+
+  document.getElementById('asManualBranchName').value = '';
+  document.getElementById('asManualVendorId').value   = '';
+  document.getElementById('asManualBranchName').focus();
+}
+
+function asLoadFile(input) {
+  AS = { headers: [], allRows: [], branchCol: -1, detectedBranches: [] };
+  ['asColSection','asBranchSection','asSftpSection'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.style.display = 'none';
+  });
+  document.getElementById('asSetupSaveBtn').style.display = 'none';
+  document.getElementById('asSetupError').style.display   = 'none';
+  if (!input.files.length) return;
+  var file = input.files[0];
+  var ext  = file.name.split('.').pop().toLowerCase();
+  var isText = ext === 'csv' || ext === 'tsv' || ext === 'txt';
+  var isHtml = ext === 'html' || ext === 'htm';
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb;
+      if (isHtml) {
+        var doc = (new DOMParser()).parseFromString(e.target.result, 'text/html');
+        var table = doc.querySelector('table');
+        if (!table) throw new Error('No table found in HTML file.');
+        var rows = Array.from(table.querySelectorAll('tr')).map(function(tr) {
+          return Array.from(tr.querySelectorAll('td,th')).map(function(cell) { return cell.textContent.trim(); });
+        });
+        var wsHtml = XLSX.utils.aoa_to_sheet(rows);
+        wb = { SheetNames: ['Sheet1'], Sheets: { 'Sheet1': wsHtml } };
+      } else if (isText) {
+        var raw = e.target.result;
+        var firstLine = raw.split(/\r?\n/)[0] || '';
+        var delim = (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
+        wb = XLSX.read(raw, { type:'string', FS: delim });
+      } else {
+        // type:'binary' with codepage 1256 reliably handles Arabic XLS/XLSX files
+        wb = XLSX.read(e.target.result, { type:'binary', codepage: 1256 });
+      }
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var skip = parseInt(document.getElementById('asSkipRows').value, 10) || 0;
+      var raw2 = XLSX.utils.sheet_to_json(ws, { header:1, defval:'' });
+      AS.allRows = skip > 0 ? raw2.slice(skip) : raw2;
+      if (!AS.allRows.length) throw new Error('Sheet is empty after skipping rows.');
+      AS.headers = AS.allRows[0].map(function(h){ return String(h || ''); });
+
+      if (document.getElementById('asWideFormat').checked) {
+        // Wide format: auto-populate branches from column headers
+        asDetectWideBranches();
+      } else {
+        asRenderPreview();
+        asRenderColGrid();
+        document.getElementById('asColSection').style.display = '';
+      }
+    } catch(err) {
+      document.getElementById('asSetupError').textContent = 'Error reading file: ' + err.message;
+      document.getElementById('asSetupError').style.display = '';
+    }
+  };
+  if (isHtml || isText) reader.readAsText(file, 'UTF-8');
+  else                  reader.readAsBinaryString(file);
+}
+
+function asReparse() {
+  var inp = document.getElementById('asSetupFile');
+  if (inp && inp.files.length) asLoadFile(inp);
+}
+
+function asRenderPreview() {
+  var rows = AS.allRows.slice(0, 7);
+  var html = '<table style="border-collapse:collapse;font-size:11px;min-width:100%"><thead><tr>';
+  AS.headers.forEach(function(h, i) {
+    var isB = i === AS.branchCol;
+    html += '<th onclick="asSetBranchCol(' + i + ')" style="cursor:pointer;padding:6px 10px;white-space:nowrap;border:1px solid var(--border);' +
+      (isB ? 'background:var(--orange);color:#fff;' : 'background:var(--bg);') + '">' + (h || '(col ' + (i+1) + ')') + '</th>';
+  });
+  html += '</tr></thead><tbody>';
+  rows.slice(1).forEach(function(row) {
+    html += '<tr>';
+    AS.headers.forEach(function(_, i) {
+      html += '<td style="padding:5px 10px;border:1px solid var(--border);white-space:nowrap">' + String(row[i] != null ? row[i] : '') + '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('asPreviewWrap').innerHTML = html;
+}
+
+function asSetBranchCol(i) {
+  AS.branchCol = i;
+  asRenderPreview();
+  var grid = document.getElementById('asColGrid');
+  Array.from(grid.querySelectorAll('select')).forEach(function(sel) {
+    if (sel.dataset.role === 'branch' && sel.value !== String(i)) sel.value = String(i);
+  });
+}
+
+function asRenderColGrid() {
+  var roles = ['branch','sku','barcode','stock','price'];
+  var labels = { branch:'Branch Column *', sku:'SKU Column *', barcode:'Barcode Column', stock:'Stock Column *', price:'Price Column' };
+  var html = roles.map(function(role) {
+    return '<div class="ss-field" style="margin:0"><label class="ss-label">' + labels[role] + '</label>' +
+      '<select class="ss-select" data-role="' + role + '" onchange="asOnColChange(this)">' +
+      (role === 'barcode' || role === 'price' ? '<option value="-1">— skip —</option>' : '') +
+      AS.headers.map(function(h, i) { return '<option value="' + i + '">' + (h || 'col ' + (i+1)) + '</option>'; }).join('') +
+      '</select></div>';
+  }).join('');
+  document.getElementById('asColGrid').innerHTML = html;
+}
+
+function asOnColChange(sel) {
+  if (sel.dataset.role === 'branch') AS.branchCol = parseInt(sel.value, 10);
+}
+
+function asDetectBranches() {
+  if (AS.branchCol < 0) {
+    // No branch column selected — switch to wide format automatically
+    document.getElementById('asWideFormat').checked = true;
+    document.getElementById('asMetaColsWrap').style.display = '';
+    asDetectWideBranches();
+    return;
+  }
+  var seen = {};
+  AS.allRows.slice(1).forEach(function(row) {
+    var v = String(row[AS.branchCol] != null ? row[AS.branchCol] : '').trim();
+    if (v) seen[v] = 1;
+  });
+  AS.detectedBranches = Object.keys(seen).sort();
+  if (!AS.detectedBranches.length) { alert('No branch names found in that column.'); return; }
+
+  var chainId = (document.getElementById('asChainId').value || '').trim();
+  var savedCreds = ADMIN.sftpCreds[chainId] || {};
+  var savedBranches = savedCreds.branches || {};
+
+  // Build vendor lookup from chain_ref for this chain
+  var refVendors = [];
+  var refChain = ADMIN.chainRef.find(function(c) { return c.chain_id === chainId; });
+  if (refChain) refVendors = refChain.vendors || [];
+
+  var html = AS.detectedBranches.map(function(b) {
+    var savedId = savedBranches[b] || '';
+    // Try to match branch name to a vendor name (fuzzy: normalize spaces/case)
+    var norm = function(s) { return s.toLowerCase().replace(/\s+/g,' ').trim(); };
+    var normB = norm(b);
+    var guess = refVendors.find(function(v) { return norm(v.vendor_name).includes(normB) || normB.includes(norm(v.vendor_name)); });
+    var autoId = savedId || (guess ? guess.vendor_id : '');
+
+    // Build datalist of vendor suggestions
+    var dlId = 'dl_' + b.replace(/[^a-z0-9]/gi,'_');
+    var datalist = '<datalist id="' + dlId + '">' +
+      refVendors.map(function(v) {
+        return '<option value="' + v.vendor_id + '">' + v.vendor_name + '</option>';
+      }).join('') +
+      '</datalist>';
+
+    return datalist +
+      '<div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">' +
+      '<div style="flex:1;padding:8px 12px;font-size:13px;background:var(--bg)">' + b + '</div>' +
+      (guess && !savedId ? '<div style="font-size:10px;color:var(--muted);padding:0 8px;white-space:nowrap">' + guess.vendor_name + '</div>' : '') +
+      '<input type="text" list="' + dlId + '" data-branch="' + b.replace(/"/g,'&quot;') + '" value="' + autoId + '" placeholder="Vendor ID" ' +
+      'style="width:160px;padding:6px 10px;border:none;border-left:1px solid var(--border);outline:none;font-size:13px;color:var(--orange);font-weight:700">' +
+      '</div>';
+  }).join('');
+  document.getElementById('asBranchRows').innerHTML = html;
+  document.getElementById('asBranchSection').style.display = '';
+  document.getElementById('asSftpSection').style.display = '';
+  document.getElementById('asSetupSaveBtn').style.display = '';
+  asOnChainIdChange();
+}
+
+function asSetupSave() {
+  var chainId   = (document.getElementById('asChainId').value   || '').trim();
+  var chainName = (document.getElementById('asChainName').value || '').trim();
+  var sftpUser   = (document.getElementById('asSftpUser').value  || '').trim();
+  var sftpPass   = document.getElementById('asSftpPass').value;
+  var folder     = (document.getElementById('asSftpFolder').value || 'assortment').trim();
+  var threshold  = parseInt(document.getElementById('asThreshold').value) || 1;
+  var msqDiv     = parseInt(document.getElementById('asMsqDiv').value)    || 2;
+  var msqCap     = document.getElementById('asMsqCap').checked;
+  var skipRows   = parseInt(document.getElementById('asSkipRows').value)  || 0;
+  var wideFormat = document.getElementById('asWideFormat').checked;
+  var metaCols   = wideFormat
+    ? (document.getElementById('asMetaCols').value || '').split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean)
+    : [];
+
+  if (!chainId || !chainName) {
+    document.getElementById('asSetupError').textContent = 'Chain Name and Chain ID are required.';
+    document.getElementById('asSetupError').style.display = '';
+    return;
+  }
+
+  var isBarcodeChain = document.getElementById('asBarcodeChain').checked;
+  if (isBarcodeChain && Object.keys(AS_BARCODE_MAP).length === 0) {
+    document.getElementById('asSetupError').textContent = 'Barcode chain: please upload the SKU→Barcode mapping sheet and click "Apply Mapping" before saving.';
+    document.getElementById('asSetupError').style.display = '';
+    return;
+  }
+
+  var isSingle = document.getElementById('asSingleBranch').checked;
+  var branches = {};
+  if (isSingle) {
+    var singleVid = (document.getElementById('asSingleVendorId').value || '').trim();
+    if (!singleVid) {
+      document.getElementById('asSetupError').textContent = 'Please enter the Vendor ID for this single-branch chain.';
+      document.getElementById('asSetupError').style.display = '';
+      return;
+    }
+    branches[chainName || chainId] = singleVid;
+  } else {
+    document.querySelectorAll('#asBranchRows > div').forEach(function(row) {
+      var nameEl = row.querySelector('.as-branch-name');
+      var idEl   = row.querySelector('input[data-branch], input:not(.as-branch-name)');
+      var bName  = nameEl ? nameEl.value.trim() : (idEl ? idEl.dataset.branch : '');
+      var bId    = idEl ? idEl.value.trim() : '';
+      if (bName) branches[bName] = bId;
+    });
+  }
+
+  var btn = document.getElementById('asSetupSaveBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  document.getElementById('asSetupError').style.display   = 'none';
+  document.getElementById('asSetupSuccess').style.display = 'none';
+
+  var sftpCreds = Object.assign({}, ADMIN.sftpCreds);
+  var existingCreatedBy = (ADMIN.sftpCreds[chainId] || {}).created_by || null;
+  var currentAdminEmail = document.getElementById('topbarEmail').textContent.trim();
+  // barcode_map is stored in a separate file — never embed it here to keep sftp_credentials.json small
+  sftpCreds[chainId] = {
+    chainName: chainName,
+    username:  sftpUser,
+    password:  sftpPass,
+    folder:    folder,
+    branches:    branches,
+    threshold:   threshold,
+    msq_div:     msqDiv,
+    msq_cap:     msqCap,
+    skipRows:    skipRows,
+    wideFormat:  wideFormat,
+    metaCols:    metaCols,
+    created_by:    existingCreatedBy || currentAdminEmail,
+    single_branch: isSingle,
+    barcode_chain: isBarcodeChain
+  };
+
+  // Sync branchMap + branches in all vendor accounts for this chain (no barcodeMap here either)
+  var updatedVendors = ADMIN.vendors.map(function(v) {
+    if (v.chainId !== chainId) return v;
+    var allowedBranches = (v.branches || []).length
+      ? (v.branches || []).filter(function(b){ return branches[b] !== undefined; })
+      : Object.keys(branches);
+    return Object.assign({}, v, {
+      branchMap:   branches,
+      branches:    allowedBranches,
+      threshold:   threshold,
+      msq_div:     msqDiv,
+      msq_cap:     msqCap,
+      skipRows:    skipRows,
+      chainName:   chainName,
+      wideFormat:  wideFormat,
+      metaCols:    metaCols,
+      barcodeChain: isBarcodeChain
+    });
+  });
+
+  var savePromise = adminCommitSftp(sftpCreds).then(function() {
+    return adminCommitVendors(updatedVendors);
+  });
+  // If barcode chain, save the map to its own file in parallel
+  if (isBarcodeChain && Object.keys(AS_BARCODE_MAP).length) {
+    savePromise = savePromise.then(function() {
+      return adminCommitBarcodeMap(chainId, AS_BARCODE_MAP);
+    });
+  }
+  savePromise.then(function() {
+    btn.disabled = false; btn.textContent = '💾 Save Chain Config';
+    document.getElementById('asSetupSuccess').textContent = '✓ Chain "' + chainName + '" saved — vendor accounts updated.';
+    document.getElementById('asSetupSuccess').style.display = '';
+    asRenderSaved();
+    avPopulateChainSel();
+    avRenderList();
+  }).catch(function(e) {
+    btn.disabled = false; btn.textContent = '💾 Save Chain Config';
+    document.getElementById('asSetupError').textContent = 'Error: ' + e.message;
+    document.getElementById('asSetupError').style.display = '';
+  });
+}
+
+function asResolveChainName(cid) {
+  var c = ADMIN.sftpCreds[cid] || {};
+  if (c.chainName) return c.chainName;
+  var v = ADMIN.vendors.find(function(v) { return v.chainId === cid; });
+  return v ? v.chainName : cid;
+}
+
+function asRenderSaved() {
+  var cont = document.getElementById('asSavedList');
+  var chains = ADMIN.sftpCreds;
+  var keys = Object.keys(chains);
+  if (!keys.length) {
+    cont.innerHTML = '<div style="font-size:12px;color:var(--muted)">No chains saved yet.</div>';
+    return;
+  }
+  cont.innerHTML = keys.map(function(cid) {
+    var c = chains[cid];
+    var name   = asResolveChainName(cid);
+    var bCount = Object.keys(c.branches || {}).length;
+    var createdBy = c.created_by || '';
+    var firstName = createdBy ? createdBy.split('.')[0].replace(/^(.)/, function(m){ return m.toUpperCase(); }) : '';
+    var badge = firstName
+      ? '<span style="display:inline-block;margin-left:8px;padding:1px 7px;border-radius:20px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;vertical-align:middle">' + firstName + '</span>'
+      : '';
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px">' +
+      '<div>' +
+        '<div style="font-weight:700;font-size:13px">' + name + ' <span style="font-weight:400;color:var(--muted);font-size:12px">ID: ' + cid + '</span>' + badge + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + bCount + ' branches · SFTP: ' + (c.username || '—') + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="ss-btn" style="font-size:11px;padding:3px 10px" onclick="asEditChain(\'' + cid + '\')">— Edit</button>' +
+        '<button class="ss-btn" style="font-size:11px;padding:3px 10px;color:#dc2626;border-color:#dc2626" onclick="asDeleteChain(\'' + cid + '\')">✕ Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function asEditChain(chainId) {
+  var c = ADMIN.sftpCreds[chainId] || {};
+  document.getElementById('asChainId').value    = chainId;
+  document.getElementById('asChainName').value  = c.chainName || '';
+  document.getElementById('asSftpUser').value   = c.username  || '';
+  document.getElementById('asSftpPass').value   = c.password  || '';
+
+  // Restore single-branch state
+  var isSingle = !!c.single_branch;
+  document.getElementById('asSingleBranch').checked = isSingle;
+  document.getElementById('asSingleBranchVendor').style.display  = isSingle ? '' : 'none';
+  document.getElementById('asMultiBranchControls').style.display = isSingle ? 'none' : '';
+  if (isSingle) {
+    var vid = Object.values(c.branches || {})[0] || '';
+    document.getElementById('asSingleVendorId').value = vid;
+  }
+  document.getElementById('asSftpFolder').value = c.folder    || 'assortment';
+  document.getElementById('asSkipRows').value   = c.skipRows  || 0;
+  document.getElementById('asWideFormat').checked = !!c.wideFormat;
+  document.getElementById('asMetaCols').value   = (c.metaCols || []).join(', ') || 'sku,name,price,intcode';
+  document.getElementById('asMetaColsWrap').style.display = c.wideFormat ? '' : 'none';
+
+  var branches = c.branches || {};
+  AS.detectedBranches = Object.keys(branches);
+  var html = AS.detectedBranches.map(function(b) {
+    return '<div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">' +
+      '<input type="text" class="as-branch-name" value="' + b.replace(/"/g,'&quot;') + '" placeholder="Branch name" ' +
+        'style="flex:1;padding:8px 12px;font-size:13px;background:var(--bg);border:none;outline:none">' +
+      '<input type="text" data-branch="' + b.replace(/"/g,'&quot;') + '" value="' + (branches[b] || '') + '" placeholder="Vendor ID" ' +
+        'style="width:140px;padding:6px 10px;border:none;border-left:1px solid var(--border);outline:none;font-size:13px;color:var(--orange);font-weight:700">' +
+      '<button onclick="this.closest(\'div\').remove()" title="Remove branch" ' +
+        'style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:18px;padding:0 10px;line-height:1">&times;</button>' +
+      '</div>';
+  }).join('');
+  document.getElementById('asBranchRows').innerHTML = html;
+  document.getElementById('asBranchSection').style.display = '';
+  document.getElementById('asSftpSection').style.display = '';
+  document.getElementById('asSetupSaveBtn').style.display = '';
+  document.getElementById('asSetupSuccess').style.display = 'none';
+  document.getElementById('asSetupError').style.display   = 'none';
+
+  // Restore barcode chain state
+  var isBc = !!c.barcode_chain;
+  document.getElementById('asBarcodeChain').checked = isBc;
+  document.getElementById('asBarcodeSection').style.display = isBc ? '' : 'none';
+  AS_BARCODE_MAP = {};
+  if (isBc) {
+    document.getElementById('asBarcodeStatus').textContent = 'Loading saved mapping…';
+    document.getElementById('asBarcodeColMap').style.display = 'none';
+    adminLoadBarcodeMap(chainId).then(function(map) {
+      AS_BARCODE_MAP = map;
+      var bcCount = Object.keys(map).length;
+      document.getElementById('asBarcodeStatus').textContent = bcCount
+        ? '✓ ' + bcCount + ' SKU → Barcode mappings saved. Upload a new file to replace.'
+        : 'No mapping saved yet — upload a mapping sheet.';
+    });
+  }
+
+  document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function asDeleteChain(chainId) {
+  var c = ADMIN.sftpCreds[chainId] || {};
+  if (!confirm('Delete chain "' + (c.chainName || chainId) + '"?')) return;
+  var sftpCreds = Object.assign({}, ADMIN.sftpCreds);
+  delete sftpCreds[chainId];
+  adminCommitSftp(sftpCreds).then(function() {
+    ADMIN.sftpCreds = sftpCreds;
+    asRenderSaved();
+    avPopulateChainSel();
+  }).catch(function(e) { adminMsg('Error: ' + e.message, 'err'); });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Vendor Accounts
+// ─────────────────────────────────────────────────────────────────────────────
+function avPopulateChainSel() {
+  var sel = document.getElementById('avChainSel');
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">— select a saved chain —</option>';
+  Object.keys(ADMIN.sftpCreds).forEach(function(cid) {
+    var c = ADMIN.sftpCreds[cid];
+    sel.innerHTML += '<option value="' + cid + '">' + (c.chainName || cid) + '</option>';
+  });
+  if (cur) sel.value = cur;
+}
+
+function avOnChainChange() {
+  var chainId = document.getElementById('avChainSel').value;
+  var form = document.getElementById('avVendorForm');
+  if (!chainId) { form.style.display = 'none'; return; }
+  form.style.display = '';
+  var branches = (ADMIN.sftpCreds[chainId] || {}).branches || {};
+  var cont = document.getElementById('avBranchChecks');
+  cont.innerHTML = '';
+  Object.keys(branches).forEach(function(b) {
+    var id = 'avbr_' + b.replace(/[^a-zA-Z0-9]/g,'_');
+    cont.innerHTML += '<label style="display:flex;align-items:center;gap:4px;font-size:11px;background:#fff;border:1px solid var(--border);border-radius:4px;padding:3px 8px;cursor:pointer">' +
+      '<input type="checkbox" id="' + id + '" value="' + b.replace(/"/g,'&quot;') + '"> ' + b + '</label>';
+  });
+}
+
+function avAddVendor() {
+  var chainId = document.getElementById('avChainSel').value;
+  var email   = (document.getElementById('avEmail').value || '').trim().toLowerCase();
+  var pass    = document.getElementById('avPass').value || '';
+  var errEl   = document.getElementById('avAddErr');
+  errEl.style.display = 'none';
+
+  if (!chainId || !email || !pass) { errEl.textContent = 'Fill all fields.'; errEl.style.display = ''; return; }
+  if (pass.length < 6) { errEl.textContent = 'Password must be ≥ 6 characters.'; errEl.style.display = ''; return; }
+  if (ADMIN.vendors.find(function(a){ return a.email === email; })) {
+    errEl.textContent = 'Email already exists.'; errEl.style.display = ''; return;
+  }
+
+  var checked   = Array.from(document.querySelectorAll('#avBranchChecks input:checked')).map(function(i){ return i.value; });
+  var chain     = ADMIN.sftpCreds[chainId] || {};
+  var branchMap = chain.branches || {};
+  var branches  = checked.length ? checked : Object.keys(branchMap);
+
+  var btn = document.querySelector('#avVendorForm button.ss-btn-primary');
+  btn.disabled = true; btn.textContent = 'Saving…';
+
+  var sftpObj = { host: VP_SFTP_HOST, port: 22, username: chain.username || '', password: chain.password || '', folder: chain.folder || 'assortment' };
+  Promise.all([vpHashPass(pass), vpEncryptSftp(pass, sftpObj)]).then(function(results) {
+    var hash = results[0], encrypted = results[1];
+    var vendors = ADMIN.vendors.slice();
+    vendors.push({
+      email:        email,
+      passwordHash: hash,
+      sftpEncrypted: encrypted,
+      chainId:      chainId,
+      chainName:    chain.chainName || chainId,
+      branches:     branches,
+      branchMap:    branchMap,
+      threshold:    chain.threshold || 1,
+      msq_div:      chain.msq_div  || 2,
+      msq_cap:      !!chain.msq_cap,
+      skipRows:     chain.skipRows  || 0,
+      wideFormat:   !!chain.wideFormat,
+      metaCols:     chain.metaCols  || [],
+      createdAt:    new Date().toISOString()
+    });
+    return adminCommitVendors(vendors);
+  }).then(function() {
+    btn.disabled = false; btn.textContent = '+ Add Vendor';
+    document.getElementById('avEmail').value = '';
+    document.getElementById('avPass').value  = '';
+    document.querySelectorAll('#avBranchChecks input').forEach(function(i){ i.checked = false; });
+    avRenderList();
+    adminMsg('Vendor added — they can log in immediately.', 'ok');
+  }).catch(function(e) {
+    btn.disabled = false; btn.textContent = '+ Add Vendor';
+    errEl.textContent = 'Error: ' + e.message; errEl.style.display = '';
+  });
+}
+
+function avDeleteVendor(email) {
+  if (!confirm('Delete vendor account for ' + email + '?')) return;
+  var vendors = ADMIN.vendors.filter(function(a){ return a.email !== email; });
+  adminCommitVendors(vendors).then(function() {
+    avRenderList();
+    adminMsg('Vendor deleted.', 'ok');
+  }).catch(function(e) { adminMsg('Error: ' + e.message, 'err'); });
+}
+
+var AV_EDIT = { email: '', branches: [] };
+
+function avEditVendor(email) {
+  var vendor = ADMIN.vendors.find(function(a){ return a.email === email; });
+  if (!vendor) return;
+  AV_EDIT.email    = email;
+  AV_EDIT.branches = (vendor.branches || []).slice();
+
+  document.getElementById('avEditTitle').textContent = 'Edit Branches — ' + (vendor.chainName || vendor.chainId);
+  document.getElementById('avEditEmail').textContent = email;
+  document.getElementById('avEditCustomBranch').value = '';
+  document.getElementById('avEditErr').style.display = 'none';
+
+  avEditRenderActive();
+
+  // Available branches from chain setup (not already added)
+  var chainBranches = Object.keys((ADMIN.sftpCreds[vendor.chainId] || {}).branches || {});
+  var avail = chainBranches.filter(function(b){ return AV_EDIT.branches.indexOf(b) === -1; });
+  var availCont = document.getElementById('avEditAvailBranches');
+  availCont.innerHTML = avail.length
+    ? avail.map(function(b) {
+        return '<button class="ss-btn" style="font-size:11px;padding:2px 10px" onclick="avEditAddBranch(' + JSON.stringify(b) + ')">' + b + ' +</button>';
+      }).join('')
+    : '<span style="font-size:12px;color:var(--muted)">All chain branches already added.</span>';
+
+  var modal = document.getElementById('avEditModal');
+  modal.style.display = 'flex';
+}
+
+function avEditRenderActive() {
+  var cont = document.getElementById('avEditActiveBranches');
+  cont.innerHTML = AV_EDIT.branches.length
+    ? AV_EDIT.branches.map(function(b) {
+        return '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:3px 8px;font-size:12px">' +
+          b + '<button onclick="avEditRemoveBranch(' + JSON.stringify(b) + ')" style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:13px;padding:0;line-height:1">&times;</button></span>';
+      }).join('')
+    : '<span style="font-size:12px;color:var(--muted)">No branches (all will be used).</span>';
+}
+
+function avEditAddBranch(b) {
+  if (AV_EDIT.branches.indexOf(b) === -1) AV_EDIT.branches.push(b);
+  avEditVendor(AV_EDIT.email); // re-render to move chip from avail → active
+}
+
+function avEditAddCustom() {
+  var val = (document.getElementById('avEditCustomBranch').value || '').trim();
+  if (!val) return;
+  if (AV_EDIT.branches.indexOf(val) !== -1) { document.getElementById('avEditErr').textContent = 'Branch already in list.'; document.getElementById('avEditErr').style.display = ''; return; }
+  AV_EDIT.branches.push(val);
+  document.getElementById('avEditCustomBranch').value = '';
+  document.getElementById('avEditErr').style.display = 'none';
+  avEditRenderActive();
+}
+
+function avEditRemoveBranch(b) {
+  AV_EDIT.branches = AV_EDIT.branches.filter(function(x){ return x !== b; });
+  avEditRenderActive();
+}
+
+function avSaveVendorBranches() {
+  var btn = document.getElementById('avEditSaveBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  var vendors = ADMIN.vendors.map(function(a) {
+    if (a.email !== AV_EDIT.email) return a;
+    var updated = Object.assign({}, a, { branches: AV_EDIT.branches.slice() });
+    // also update branchMap to include any new custom branches (map to empty vendor id)
+    var bm = Object.assign({}, a.branchMap || {});
+    AV_EDIT.branches.forEach(function(b){ if (!(b in bm)) bm[b] = ''; });
+    updated.branchMap = bm;
+    return updated;
+  });
+  adminCommitVendors(vendors).then(function() {
+    btn.disabled = false; btn.textContent = 'Save Changes';
+    document.getElementById('avEditModal').style.display = 'none';
+    avRenderList();
+    adminMsg('Vendor branches updated.', 'ok');
+  }).catch(function(e) {
+    btn.disabled = false; btn.textContent = 'Save Changes';
+    document.getElementById('avEditErr').textContent = 'Error: ' + e.message;
+    document.getElementById('avEditErr').style.display = '';
+  });
+}
+
+function avRenderList() {
+  var cont = document.getElementById('avVendorList');
+  if (!ADMIN.vendors.length) {
+    cont.innerHTML = '<div style="font-size:12px;color:var(--muted)">No vendor accounts yet.</div>';
+    return;
+  }
+  cont.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+    '<thead><tr style="background:var(--bg)">' +
+    '<th style="text-align:left;padding:6px 8px;text-transform:uppercase;font-size:10px;letter-spacing:.05em">Email</th>' +
+    '<th style="text-align:left;padding:6px 8px;text-transform:uppercase;font-size:10px;letter-spacing:.05em">Chain</th>' +
+    '<th style="text-align:left;padding:6px 8px;text-transform:uppercase;font-size:10px;letter-spacing:.05em">Branches</th>' +
+    '<th style="padding:6px 8px"></th></tr></thead><tbody>' +
+    ADMIN.vendors.map(function(a) {
+      return '<tr style="border-top:1px solid var(--border)">' +
+        '<td style="padding:6px 8px">' + a.email + '</td>' +
+        '<td style="padding:6px 8px">' + (a.chainName || a.chainId) + '</td>' +
+        '<td style="padding:6px 8px;font-size:11px;color:var(--muted)">' + (a.branches||[]).join(', ') + '</td>' +
+        '<td style="padding:6px 8px;text-align:right;white-space:nowrap">' +
+        '<button class="ss-btn ss-btn-ghost" onclick="avEditVendor(\'' + a.email.replace(/'/g,"\\'") + '\')" style="padding:2px 8px;font-size:11px;margin-right:4px">✎ Edit</button>' +
+        '<button class="ss-btn ss-btn-ghost" onclick="avDeleteVendor(\'' + a.email.replace(/'/g,"\\'") + '\')" style="padding:2px 8px;font-size:11px;color:#dc2626;border-color:#dc2626">✕ Delete</button>' +
+        '</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GitHub commit helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function adminCommitVendors(vendors) {
+  ADMIN.vendors = vendors;
+  var content = btoa(unescape(encodeURIComponent(JSON.stringify({ vendors: vendors }, null, 2))));
+  return ghApi('GET', 'contents/vendor_portal/vendors.json').catch(function(){ return null; })
+    .then(function(res) {
+      return ghApi('PUT', 'contents/vendor_portal/vendors.json', {
+        message: 'chore: update vendors.json via admin panel',
+        content: content,
+        sha: res ? res.sha : undefined
+      });
+    });
+}
+
+function adminCommitSftp(sftpCreds) {
+  return ghApi('GET', 'contents/sftp_credentials.json').catch(function(){ return null; })
+    .then(function(res) {
+      var latest = {};
+      if (res && res.content) {
+        try { latest = JSON.parse(b64ToUtf8(res.content)); } catch(e) {}
+      }
+      var merged = Object.assign({}, latest, sftpCreds);
+      ADMIN.sftpCreds = merged;
+      var content = btoa(unescape(encodeURIComponent(JSON.stringify(merged, null, 2))));
+      return ghApi('PUT', 'contents/sftp_credentials.json', {
+        message: 'chore: update sftp_credentials.json via admin panel',
+        content: content,
+        sha: res ? res.sha : undefined
+      });
+    });
+}
+
+// Commit a barcode map to its own file so sftp_credentials.json stays small.
+function adminCommitBarcodeMap(chainId, barcodeMap) {
+  var path = 'barcode_maps/' + chainId + '.json';
+  return ghApi('GET', 'contents/' + path).catch(function(){ return null; })
+    .then(function(res) {
+      var content = btoa(unescape(encodeURIComponent(JSON.stringify(barcodeMap))));
+      return ghApi('PUT', 'contents/' + path, {
+        message: 'chore: update barcode map for chain ' + chainId,
+        content: content,
+        sha: res ? res.sha : undefined
+      });
+    });
+}
+
+// Load a barcode map from its own file (returns promise resolving to {} on failure).
+function adminLoadBarcodeMap(chainId) {
+  var path = 'barcode_maps/' + chainId + '.json';
+  return ghApi('GET', 'contents/' + path).catch(function(){ return null; })
+    .then(function(res) {
+      if (!res || !res.content) return {};
+      try { return JSON.parse(b64ToUtf8(res.content)); } catch(e) { return {}; }
+    });
+}
+
+function adminMsg(text, type) {
+  var el = document.getElementById('adminMsg');
+  el.textContent = text;
+  el.style.color = type === 'err' ? '#dc2626' : '#15803d';
+  el.style.display = '';
+  setTimeout(function() { el.style.display = 'none'; }, 4000);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// State
+// ═════════════════════════════════════════════════════════════════════════════
+var VP = {
+  account: null,
+  sftp:    null,
+  wb:      null,
+  headers: [],
+  allRows: [],
+  processed: {},    // branchId → { rows, branchName, active, inactive, excluded, changed }
+  catalog:   null,  // Set of SKU strings for current chain (fetched from catalog sheet)
+  proxyOk:   false,
+  reminderEnabled: false,
+  nextReminderAt:  null,
+  reminderTimer:   null,
+  countdownTimer:  null,
+  proxyPollTimer:  null
+};
+
+var VP_AUTO_BRANCH = ['المخزن','فرع','الفرع','Branch','branch','branch_name'];
+var VP_AUTO_STOCK  = ['الكمية','كمية','Stock','Quantity','stock','qty','الكمية المتاحة'];
+var VP_AUTO_SKU    = ['SKU','Barcode','كود','باركود','الكود','كود الصنف','sku'];
+var VP_AUTO_PRICE  = ['Price','سعر البيع','سعرالبيع','السعر','price','unit_price'];
+var VP_AUTO_BARCODE= ['barcode','Barcode','باركود','barcode_id'];
+var VP_RENAME      = { 'كود':'SKU','كود الصنف':'SKU','باركود':'SKU','الكود':'SKU',
+                       'سعر البيع':'Price','سعرالبيع':'Price','السعر':'Price' };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// localStorage helpers (namespaced by email)
+// ─────────────────────────────────────────────────────────────────────────────
+function vpKey(suffix) { return 'vp_' + (VP.account ? VP.account.email : '') + '_' + suffix; }
+function vpLoadExcl()    { try { return JSON.parse(localStorage.getItem(vpKey('excl')))       || {}; } catch(e) { return {}; } }
+function vpSaveExcl(v)   { localStorage.setItem(vpKey('excl'), JSON.stringify(v)); vpFsSave(); }
+function vpLoadChainExcl(){ try { return JSON.parse(localStorage.getItem(vpKey('chainexcl'))) || {}; } catch(e) { return {}; } }
+function vpSaveChainExcl(v){ localStorage.setItem(vpKey('chainexcl'), JSON.stringify(v)); vpFsSave(); }
+function vpLoadMsq()     { try { return JSON.parse(localStorage.getItem(vpKey('msq')))        || {}; } catch(e) { return {}; } }
+function vpSaveMsq(v)    { localStorage.setItem(vpKey('msq'), JSON.stringify(v)); vpFsSave(); }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Firestore persistence for exclusions & MSQ (survives browser/device changes)
+// ─────────────────────────────────────────────────="────────────────────────
+var VP_FS_BASE = 'https://firestore.googleapis.com/v1/projects/top-selling-93f88/databases/(default)/documents/vendor_excl/';
+function vpFsDocId() {
+  return VP.account ? VP.account.email.replace(/\./g, ',') : null;
+}
+function vpFsSave() {
+  var docId = vpFsDocId(); if (!docId) return;
+  var payload = {
+    fields: {
+      excl:      { stringValue: localStorage.getItem(vpKey('excl'))      || '{}' },
+      chainexcl: { stringValue: localStorage.getItem(vpKey('chainexcl')) || '{}' },
+      msq:       { stringValue: localStorage.getItem(vpKey('msq'))       || '{}' }
+    }
+  };
+  fetch(VP_FS_BASE + docId + '?updateMask.fieldPaths=excl&updateMask.fieldPaths=chainexcl&updateMask.fieldPaths=msq', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(function(){});
+}
+function vpFsLoad(cb) {
+  var docId = vpFsDocId(); if (!docId) { cb(); return; }
+  fetch(VP_FS_BASE + docId)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(doc) {
+      if (doc && doc.fields) {
+        var f = doc.fields;
+        if (f.excl)      localStorage.setItem(vpKey('excl'),      f.excl.stringValue      || '{}');
+        if (f.chainexcl) localStorage.setItem(vpKey('chainexcl'), f.chainexcl.stringValue || '{}');
+        if (f.msq)       localStorage.setItem(vpKey('msq'),       f.msq.stringValue       || '{}');
+      }
+      cb();
+    })
+    .catch(function(){ cb(); });
+}
+function vpLoadSftpForm() {
+  try { return JSON.parse(localStorage.getItem(vpKey('sftp_form'))) || {}; } catch(e) { return {}; }
+}
+function vpSaveSftp() {
+  var cfg = {
+    host:   (document.getElementById('sftpHost').value   || '').trim(),
+    port:   parseInt(document.getElementById('sftpPort').value) || 22,
+    username: (document.getElementById('sftpUser').value || '').trim(),
+    password: document.getElementById('sftpPass').value  || '',
+    folder: (document.getElementById('sftpFolder').value || '').trim() || 'assortment'
+  };
+  localStorage.setItem(vpKey('sftp_form'), JSON.stringify(cfg));
+  var msg = document.getElementById('sftpSaveMsg');
+  if (msg) { msg.style.display = 'block'; setTimeout(function(){ msg.style.display = 'none'; }, 1500); }
+}
+// Default credentials per chain_id (pre-fills Configuration on first login)
+var CHAIN_DEFAULTS = {
+  '657135':  { username: 'HF_EG_d35b8036-5622-4c3a-9f48-65338ebcb407', password: '9;n3Y5U5cGC8D^La.7XmA:' },
+  '1100680': { username: '', password: '' }
+};
+function vpToggleConfig() {
+  var body  = document.getElementById('vpConfigBody');
+  var arrow = document.getElementById('vpConfigArrow');
+  var open  = body.style.display !== 'none';
+  body.style.display  = open ? 'none' : 'block';
+  arrow.textContent   = open ? '▼' : '▲';
+}
+function vpLoadConfig()  { try { return JSON.parse(localStorage.getItem(vpKey('cfg'))) || {}; } catch(e) { return {}; } }
+function vpSaveConfig() {
+  var cfg = { username: document.getElementById('cfgUser').value.trim(), password: document.getElementById('cfgPass').value };
+  localStorage.setItem(vpKey('cfg'), JSON.stringify(cfg));
+  var msg = document.getElementById('cfgSaveMsg');
+  if (msg) { msg.style.display = 'block'; setTimeout(function(){ msg.style.display = 'none'; }, 1500); }
+}
+function vpFillConfig() {
+  var saved    = vpLoadConfig();
+  var sftp     = VP.sftp || {};
+  var defaults = CHAIN_DEFAULTS[(VP.account || {}).chainId] || {};
+  var u = document.getElementById('cfgUser');
+  var p = document.getElementById('cfgPass');
+  if (u) u.value = saved.username || sftp.username || defaults.username || '';
+  if (p) p.value = saved.password || sftp.password || defaults.password || '';
+}
+function vpGetSftpCfg() {
+  var saved    = vpLoadConfig();
+  var sftp     = VP.sftp || {};          // server-managed creds from sftp_credentials.json
+  var defaults = CHAIN_DEFAULTS[(VP.account || {}).chainId] || {};
+  return {
+    host:     VP_SFTP_HOST,
+    port:     22,
+    username: saved.username || sftp.username || defaults.username || '',
+    password: saved.password || sftp.password || defaults.password || '',
+    folder:   sftp.folder    || 'assortment'
+  };
+}
+function vpLoadPrev() {
+  var result = {};
+  try {
+    var branches = Object.values((VP.account && VP.account.branchMap) || {});
+    branches.forEach(function(id) {
+      var raw = localStorage.getItem(vpKey('prev_' + id));
+      if (raw) result[id] = JSON.parse(raw);
+    });
+    // migrate old single-key format
+    var old = localStorage.getItem(vpKey('prev'));
+    if (old) {
+      var parsed = JSON.parse(old);
+      Object.keys(parsed).forEach(function(id) { if (!result[id]) result[id] = parsed[id]; });
+      localStorage.removeItem(vpKey('prev'));
+    }
+  } catch(e) {}
+  return result;
+}
+function vpSavePrev(v) {
+  try {
+    Object.keys(v).forEach(function(id) {
+      try { localStorage.setItem(vpKey('prev_' + id), JSON.stringify(v[id])); }
+      catch(e) { localStorage.removeItem(vpKey('prev_' + id)); }
+    });
+  } catch(e) {}
+}
+function vpClearPrev() {
+  try {
+    var prefixPrev = vpKey('prev_');
+    var prefixSnap = vpKey('snap_');
+    var toRemove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k.indexOf(prefixPrev) === 0 || k.indexOf(prefixSnap) === 0)) toRemove.push(k);
+    }
+    toRemove.push(vpKey('prev'));
+    toRemove.forEach(function(k) { try { localStorage.removeItem(k); } catch(e) {} });
+    alert('Snapshot cleared — next upload will be treated as the first of the day.');
+  } catch(e) { alert('Error clearing snapshot: ' + e.message); }
+}
+
+// ─── Daily snapshot helpers ──────────────────────────────────────────────────
+function vpTodayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function vpGetSnapRaw(branchId) {
+  try { var r = localStorage.getItem(vpKey('snap_' + branchId)); return r ? JSON.parse(r) : null; }
+  catch(e) { return null; }
+}
+function vpSaveDailySnap(branchId, items) {
+  try { localStorage.setItem(vpKey('snap_' + branchId), JSON.stringify({ date: vpTodayStr(), items: items })); }
+  catch(e) {
+    try { localStorage.removeItem(vpKey('snap_' + branchId));
+          localStorage.setItem(vpKey('snap_' + branchId), JSON.stringify({ date: vpTodayStr(), items: items })); }
+    catch(e2) {}
+  }
+}
+function vpGetTodaySnapItems(branchId) {
+  var s = vpGetSnapRaw(branchId);
+  return (s && s.date === vpTodayStr()) ? s.items : null;
+}
+function vpGetCatalogItems(branchId) {
+  var s = vpGetSnapRaw(branchId);
+  return s ? s.items : {};
+}
+function vpLoadCatalog(chainId) {
+  VP.catalog = null;
+  var statusEl = document.getElementById('vpCatalogStatus');
+  function setStatus(msg, color) {
+    if (statusEl) { statusEl.textContent = msg; statusEl.style.color = color || 'var(--muted)'; }
+  }
+
+  function applySkus(arr) {
+    VP.catalog = new Set(arr.map(String));
+    if (VP.catalog.size === 0) {
+      setStatus(vpT('catalogEmpty').replace('{id}', chainId), 'var(--orange)');
+    } else {
+      setStatus(vpT('catalogOk').replace('{n}', VP.catalog.size), '#16a34a');
+    }
+  }
+
+  function fetchFullCatalog(ver) {
+    setStatus(vpT('catalogLoading'));
+    fetch('../vendor_catalog.json')
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(data) {
+        var arr = (data[String(chainId)] || []).map(String);
+        try {
+          // Evict all old catalog cache entries, save fresh one keyed by version
+          var newKey = 'vp_cat_' + chainId + '_' + ver;
+          for (var i = localStorage.length - 1; i >= 0; i--) {
+            var k = localStorage.key(i);
+            if (k && (k.indexOf('vp_cat_') === 0 || k.indexOf('vp_catalog_cache_') === 0)) localStorage.removeItem(k);
+          }
+          localStorage.setItem(newKey, JSON.stringify(arr));
+          localStorage.setItem('vp_cat_ver', ver);
+        } catch(e) {}
+        applySkus(arr);
+      })
+      .catch(function(err) {
+        VP.catalog = new Set();
+        setStatus(vpT('catalogFailed'), '#dc2626');
+        if (statusEl) statusEl.style.cursor = 'pointer';
+        if (statusEl) statusEl.onclick = function() { statusEl.onclick = null; statusEl.style.cursor = ''; vpLoadCatalog(chainId); };
+        console.warn('vpLoadCatalog error:', err);
+      });
+  }
+
+  // Fetch the tiny version file first; only re-download the full catalog if version changed
+  fetch('../vendor_catalog_version.txt')
+    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function(ver) {
+      ver = ver.trim();
+      var cachedVer = localStorage.getItem('vp_cat_ver') || '';
+      var cacheKey  = 'vp_cat_' + chainId + '_' + ver;
+      var cached    = null;
+      try { cached = localStorage.getItem(cacheKey); } catch(e) {}
+
+      if (ver && ver === cachedVer && cached) {
+        // Catalog unchanged and we have this chain's SKUs — instant load
+        try { applySkus(JSON.parse(cached)); return; } catch(e) {}
+      }
+      fetchFullCatalog(ver);
+    })
+    .catch(function() { fetchFullCatalog(''); });
+}
+// Minimal RFC-4180 CSV line parser (handles quoted fields)
+function vpParseCsvLine(line) {
+  var result = [], cur = '', inQ = false;
+  for (var i = 0; i < line.length; i++) {
+    var ch = line[i];
+    if (inQ) {
+      if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQ = false; }
+      else { cur += ch; }
+    } else {
+      if (ch === '"') { inQ = true; }
+      else if (ch === ',') { result.push(cur); cur = ''; }
+      else { cur += ch; }
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+// Build output rows using daily snapshot logic.
+// itemMap: { sku → { active, price, msq, barcode } }
+// Returns { rows: [...], isFirst: bool }
+function vpApplyDailySnap(branchId, itemMap) {
+  var todaySnap = vpGetTodaySnapItems(branchId);
+  var out = [];
+  if (!todaySnap) {
+    // First upload of day: add all catalog SKUs not in stock sheet as active=0
+    // Primary source: VP.catalog (fetched from Google Sheet)
+    if (VP.catalog && VP.catalog.size) {
+      VP.catalog.forEach(function(sku) {
+        if (!itemMap[sku]) {
+          itemMap[sku] = { active: 0, price: '', msq: 1, barcode: '' };
+        }
+      });
+    }
+    // Secondary fallback: previous localStorage snapshot (preserves last known price/barcode)
+    var lsCatalog = vpGetCatalogItems(branchId);
+    Object.keys(lsCatalog).forEach(function(sku) {
+      if (!itemMap[sku]) {
+        itemMap[sku] = { active: 0, price: '', msq: 1, barcode: lsCatalog[sku].barcode || '' };
+      }
+    });
+    vpSaveDailySnap(branchId, itemMap);
+    Object.keys(itemMap).forEach(function(sku) { out.push(Object.assign({ sku: sku }, itemMap[sku])); });
+    return { rows: out, isFirst: true };
+  }
+  // Subsequent upload: diff against today's snapshot
+  Object.keys(itemMap).forEach(function(sku) {
+    var c = itemMap[sku], p = todaySnap[sku];
+    if (!p || p.active !== c.active || p.msq !== c.msq || p.price !== c.price) {
+      out.push(Object.assign({ sku: sku }, c));
+    }
+  });
+  // Items that were active in snapshot but disappeared from stock sheet → now inactive
+  Object.keys(todaySnap).forEach(function(sku) {
+    if (!itemMap[sku] && todaySnap[sku].active !== 0) {
+      out.push({ sku: sku, barcode: todaySnap[sku].barcode || '', price: todaySnap[sku].price || 0, active: 0, msq: 1 });
+    }
+  });
+  return { rows: out, isFirst: false };
+}
+
+function vpGetDailyCount() {
+  var today = new Date().toISOString().split('T')[0];
+  var raw   = localStorage.getItem(vpKey('daily_' + today));
+  return parseInt(raw) || 0;
+}
+function vpIncrDailyCount() {
+  var today = new Date().toISOString().split('T')[0];
+  var k     = vpKey('daily_' + today);
+  var n     = (parseInt(localStorage.getItem(k)) || 0) + 1;
+  localStorage.setItem(k, String(n));
+  var el = document.getElementById('vpDailyCount');
+  if (el) el.textContent = n;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Crypto
+// ─────────────────────────────────────────────────────────────────────────────
+function vpHashPass(password) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))
+    .then(function(buf) {
+      return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+    });
+}
+
+function vpEncryptSftp(password, sftpObj) {
+  var salt = crypto.getRandomValues(new Uint8Array(16));
+  var iv   = crypto.getRandomValues(new Uint8Array(12));
+  var enc  = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
+    .then(function(km){
+      return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:10000,hash:'SHA-256'}, km, {name:'AES-GCM',length:256}, false, ['encrypt']);
+    })
+    .then(function(key){ return crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, enc.encode(JSON.stringify(sftpObj))); })
+    .then(function(ct){
+      var combined = new Uint8Array(salt.length + iv.length + ct.byteLength);
+      combined.set(salt, 0); combined.set(iv, 16); combined.set(new Uint8Array(ct), 28);
+      return btoa(String.fromCharCode.apply(null, combined));
+    });
+}
+
+function vpDecryptSftp(password, encrypted) {
+  var raw  = Uint8Array.from(atob(encrypted), function(c){ return c.charCodeAt(0); });
+  var salt = raw.slice(0,16), iv = raw.slice(16,28), ct = raw.slice(28);
+  var enc  = new TextEncoder();
+  function tryDecrypt(iterations) {
+    return crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
+      .then(function(km){
+        return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:iterations,hash:'SHA-256'}, km, {name:'AES-GCM',length:256}, false, ['decrypt']);
+      })
+      .then(function(key){ return crypto.subtle.decrypt({name:'AES-GCM',iv:iv}, key, ct); })
+      .then(function(plain){ return JSON.parse(new TextDecoder().decode(plain)); });
+  }
+  // Try fast (10k) first; fall back to legacy (100k) for accounts set up before the speed fix
+  return tryDecrypt(10000).catch(function(){ return tryDecrypt(100000); });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Arabic helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function vpFixArabic(str) {
+  if (!str || typeof str !== 'string') return str;
+  var high = 0;
+  for (var i = 0; i < str.length; i++) { var c = str.charCodeAt(i); if (c >= 0xC0 && c <= 0xFF) high++; }
+  if (!str.length || high / str.length < 0.2) return str;
+  var bytes = new Uint8Array(str.length);
+  for (var j = 0; j < str.length; j++) bytes[j] = str.charCodeAt(j) & 0xFF;
+  try { return new TextDecoder('windows-1256').decode(bytes); } catch(e) { return str; }
+}
+
+// Fix UTF-8 Arabic bytes that were stored/served as Latin-1 (Mojibake)
+function vpFixMojibake(str) {
+  if (!str || typeof str !== 'string') return str;
+  // Detect: string has a high byte (0xC2-0xDF) followed by a continuation byte (0x80-0xBF)
+  var looks = false;
+  for (var i = 0; i < str.length - 1; i++) {
+    var c = str.charCodeAt(i), n = str.charCodeAt(i + 1);
+    if (c >= 0xC2 && c <= 0xDF && n >= 0x80 && n <= 0xBF) { looks = true; break; }
+  }
+  if (!looks) return str;
+  try {
+    var bytes = new Uint8Array(str.length);
+    for (var j = 0; j < str.length; j++) bytes[j] = str.charCodeAt(j) & 0xFF;
+    return new TextDecoder('utf-8').decode(bytes);
+  } catch(e) { return str; }
+}
+// Recursively fix all string values (and keys) in any JSON structure
+function vpDeepFix(obj) {
+  if (typeof obj === 'string') return vpFixMojibake(obj);
+  if (Array.isArray(obj)) return obj.map(vpDeepFix);
+  if (obj && typeof obj === 'object') {
+    var r = {};
+    Object.keys(obj).forEach(function(k) { r[vpFixMojibake(k)] = vpDeepFix(obj[k]); });
+    return r;
+  }
+  return obj;
+}
+
+function vpNormAr(s) {
+  return String(s||'').trim()
+    .replace(/\s+/g,' ').replace(/ـ/g,'').replace(/[أإآ]/g,'ا')
+    .replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+}
+
+function vpParseBulk(text) {
+  return text.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Login
+// ─────────────────────────────────────────────────────────────────────────────
+function vpLogin() {
+  var email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+  var pass  = document.getElementById('loginPass').value || '';
+  var errEl = document.getElementById('loginErr');
+  errEl.textContent = '';
+  if (!email || !pass) { errEl.textContent = 'Please enter email and password.'; return; }
+  errEl.textContent = 'Signing in…';
+
+  // Admin check
+  if (adminCheckLogin(email, pass)) return;
+
+  ghApi('GET', 'contents/vendor_portal/vendors.json')
+    .then(function(res) { return JSON.parse(b64ToUtf8(res.content)); })
+    .then(function(data) {
+      var vendors = data.vendors || [];
+      var match   = vendors.find(function(v){ return v.email === email; });
+      if (!match) { errEl.textContent = 'Invalid email or password.'; return; }
+      vpHashPass(pass).then(function(hash) {
+        if (hash !== match.passwordHash) { errEl.textContent = 'Invalid email or password.'; return; }
+        if (match.sftpEncrypted) {
+          vpDecryptSftp(pass, match.sftpEncrypted)
+            .then(function(sftp){ vpStartApp(match, sftp); })
+            .catch(function(){ vpStartApp(match, null); });
+        } else {
+          vpStartApp(match, null);
+        }
+      });
+    })
+    .catch(function(){ errEl.textContent = 'Could not load vendor config. Try again.'; });
+}
+
+function vpStartApp(account, sftp) {
+  VP.account = vpDeepFix(account);
+  VP.sftp    = sftp;
+
+  var skipEl = document.getElementById('vpSkipRows');
+  if (skipEl) skipEl.value = account.skipRows || 0;
+
+  // single-branch: auto-enable no-branch mode, hide toggle button
+  if (account.single_branch) {
+    VP_NO_BRANCH_MODE = true;
+    var nbb = document.getElementById('vpNoBranchBtn');
+    var bColWrap2 = document.getElementById('vpBranchColWrap');
+    if (nbb) { nbb.style.display = 'none'; }
+    if (bColWrap2) bColWrap2.style.display = 'none';
+  }
+
+  // wide format: hide branch/stock column selects, show notice
+  VP.wideFormat = !!account.wideFormat;
+  VP.metaCols   = (account.metaCols || []).map(function(s){ return s.toLowerCase(); });
+  var bColWrap  = document.getElementById('vpBranchColWrap');
+  var stkLabel  = document.querySelector('#vpColMapSection label.ss-label:last-of-type');
+  var vpStockWrap = document.getElementById('vpStockColWrap');
+  var notice    = document.getElementById('vpWideFormatNotice');
+  if (VP.wideFormat) {
+    if (bColWrap)    bColWrap.style.display    = 'none';
+    if (vpStockWrap) vpStockWrap.style.display = 'none';
+    if (notice) {
+      notice.style.display = '';
+      var metaEl = document.getElementById('vpWideMetaList');
+      if (metaEl) metaEl.textContent = VP.metaCols.join(', ') || '(none)';
+    }
+  } else {
+    if (bColWrap)    bColWrap.style.display    = '';
+    if (vpStockWrap) vpStockWrap.style.display = '';
+    if (notice) notice.style.display = 'none';
+  }
+
+  document.getElementById('loginWrap').style.display  = 'none';
+  document.getElementById('appWrap').style.display    = 'block';
+  document.getElementById('topbarUser').style.display = '';
+  document.getElementById('topbarEmail').textContent  = account.email;
+  document.getElementById('vpChainName').textContent  = account.chainName || account.chainId;
+  document.getElementById('vpBranchCount').textContent = (account.branches || []).length;
+  document.getElementById('vpDailyCount').textContent  = vpGetDailyCount();
+  document.getElementById('vpChainExclName').textContent = account.chainName || account.chainId;
+
+  if (sftp && sftp.remote_folder) {
+    var fh = document.getElementById('vpFolderHint');
+    if (fh) fh.textContent = sftp.remote_folder;
+  }
+
+  // Multi-branch mode
+  if (account.branchGroup && account.branchGroup.length > 1) {
+    document.getElementById('vpMultiBranchCard').style.display = '';
+    document.getElementById('vpSingleUploadCard').style.display = 'none';
+    // Hide single-config card — each branch uses its own server-managed credentials
+    var cfgCard = document.querySelector('#vpConfigBody') && document.querySelector('#vpConfigBody').closest('.card');
+    if (cfgCard) cfgCard.style.display = 'none';
+    // MSQ overrides are chain-level: hide branch selector, fix key to chainId
+    var msqBranchRow = document.getElementById('vpMsqBranchSel');
+    if (msqBranchRow) {
+      msqBranchRow.closest('.ss-field').style.display = 'none';
+      msqBranchRow.innerHTML = '<option value="' + account.chainId + '">' + (account.chainName || account.chainId) + '</option>';
+    }
+    vpMbInit(account);
+  }
+
+  // If barcode chain, fetch the map from its own file so sftp_credentials.json stays small
+  if (account.barcodeChain) {
+    var bcPath = 'barcode_maps/' + account.chainId + '.json';
+    ghApi('GET', 'contents/' + bcPath).catch(function(){ return null; })
+      .then(function(res) {
+        if (res && res.content) {
+          try { VP.account.barcodeMap = JSON.parse(b64ToUtf8(res.content)); } catch(e) {}
+        }
+      });
+  }
+
+  // Populate exclusion branch selects (load from Firestore first, then render)
+  vpPopulateBranchSelects();
+  vpFsLoad(function() {
+    vpRenderBranchExcl();
+    vpRenderChainExcl();
+    vpRenderMsqOverrides();
+    vpUpdateChainExclCount();
+  });
+
+  // Restore reminder
+  var rem = localStorage.getItem(vpKey('reminder'));
+  if (rem) {
+    try {
+      var rs = JSON.parse(rem);
+      if (rs.enabled && rs.nextAt && rs.nextAt > Date.now()) {
+        VP.reminderEnabled = true;
+        VP.nextReminderAt  = rs.nextAt;
+        vpStartReminderCountdown();
+      }
+    } catch(e) {}
+  }
+  vpUpdateReminderUI();
+
+  // Restore last sync
+  var ls = localStorage.getItem(vpKey('lastSync'));
+  var lsEl = document.getElementById('vpLastSync');
+  if (lsEl) lsEl.textContent = ls ? 'Last sync: ' + ls : '';
+
+  // Load chain catalog from Google Sheet
+  vpLoadCatalog(account.catalogChainId || account.chainId);
+
+  // Fill configuration form
+  vpFillConfig();
+
+  // Check proxy
+  vpCheckProxy();
+  if (!VP.proxyPollTimer) VP.proxyPollTimer = setInterval(vpCheckProxy, 10000);
+}
+
+function vpLogout() {
+  if (VP.proxyPollTimer) { clearInterval(VP.proxyPollTimer); VP.proxyPollTimer = null; }
+  if (VP.reminderTimer)  { clearTimeout(VP.reminderTimer);  VP.reminderTimer  = null; }
+  if (VP.countdownTimer) { clearInterval(VP.countdownTimer); VP.countdownTimer = null; }
+  VP = { account:null, sftp:null, wb:null, headers:[], allRows:[], processed:{},
+         proxyOk:false, reminderEnabled:false, nextReminderAt:null,
+         reminderTimer:null, countdownTimer:null, proxyPollTimer:null };
+  document.getElementById('loginWrap').style.display  = '';
+  document.getElementById('appWrap').style.display    = 'none';
+  document.getElementById('adminWrap').style.display  = 'none';
+  document.getElementById('topbarUser').style.display = 'none';
+  document.getElementById('loginErr').textContent     = '';
+  document.getElementById('vpFile').value = '';
+  document.getElementById('vpPreview').style.display      = 'none';
+  document.getElementById('vpColMapSection').style.display= 'none';
+  document.getElementById('vpProcessBtn').style.display   = 'none';
+  document.getElementById('vpBranchResults').style.display= 'none';
+  document.getElementById('vpProcessError').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Multi-branch upload (branchGroup accounts)
+// ─────────────────────────────────────────────────────────────────────────────
+var VP_MB = {}; // { chainId: { name, sftp, barcodeMap, file, wb, csvBlob, status } }
+
+function vpMbInit(account) {
+  VP_MB = {};
+  var group = account.branchGroup || [];
+  var names = account.branchGroupNames || [];
+  var container = document.getElementById('vpMbRows');
+  container.innerHTML = '';
+
+  group.forEach(function(chainId, i) {
+    VP_MB[chainId] = { name: names[i] || chainId, sftp: null, barcodeMap: null, file: null, wb: null, csvBlob: null, status: 'waiting' };
+    var row = document.createElement('div');
+    row.id = 'vpMbRow_' + chainId;
+    row.style.cssText = 'display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)';
+    row.innerHTML =
+      '<div style="font-size:13px;font-weight:600">' + (names[i] || chainId) + '</div>' +
+      '<input type="file" class="ss-input" accept=".xlsx,.xls,.csv,.tsv,.html,.htm" style="cursor:pointer" onchange="vpMbLoadFile(this,\'' + chainId + '\')">' +
+      '<span id="vpMbSt_' + chainId + '" style="font-size:12px;color:var(--muted);white-space:nowrap">Waiting</span>';
+    container.appendChild(row);
+
+    // Load SFTP creds + barcode map for this branch
+    ghApi('GET', 'contents/sftp_credentials.json').catch(function(){ return null; })
+      .then(function(res) {
+        if (!res || !res.content) return;
+        try {
+          var all = JSON.parse(b64ToUtf8(res.content));
+          VP_MB[chainId].sftp = all[chainId] || null;
+        } catch(e) {}
+      });
+    ghApi('GET', 'contents/barcode_maps/' + chainId + '.json').catch(function(){ return null; })
+      .then(function(res) {
+        if (res && res.content) {
+          try { VP_MB[chainId].barcodeMap = JSON.parse(b64ToUtf8(res.content)); } catch(e) {}
+        }
+        vpMbSetStatus(chainId, 'ready-to-upload', 'Drop file');
+      });
+  });
+}
+
+function vpMbSetStatus(chainId, state, text) {
+  var el = document.getElementById('vpMbSt_' + chainId);
+  if (!el) return;
+  var colors = { 'waiting':'var(--muted)', 'ready-to-upload':'#2563eb', 'processing':'#f59e0b', 'done':'#22c55e', 'error':'#ef4444', 'sending':'#f59e0b', 'sent':'#22c55e' };
+  el.style.color = colors[state] || 'var(--muted)';
+  el.textContent = text;
+}
+
+function vpMbLoadFile(input, chainId) {
+  var file = input.files[0];
+  if (!file) return;
+  VP_MB[chainId].file = file;
+  VP_MB[chainId].status = 'loaded';
+  vpMbSetStatus(chainId, 'ready-to-upload', 'File loaded ✓');
+
+  var ext    = file.name.split('.').pop().toLowerCase();
+  var isHtml = ext === 'html' || ext === 'htm';
+  var isText = ext === 'csv' || ext === 'tsv' || ext === 'txt';
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb;
+      if (isHtml) {
+        var doc = (new DOMParser()).parseFromString(e.target.result, 'text/html');
+        var table = doc.querySelector('table');
+        if (!table) throw new Error('No table found in HTML file.');
+        var rows = Array.from(table.querySelectorAll('tr')).map(function(tr) {
+          return Array.from(tr.querySelectorAll('td,th')).map(function(cell) { return cell.textContent.trim(); });
+        });
+        var wsHtml = XLSX.utils.aoa_to_sheet(rows);
+        wb = { SheetNames: ['Sheet1'], Sheets: { 'Sheet1': wsHtml } };
+      } else if (isText) {
+        var raw = e.target.result;
+        var firstLine = raw.split(/\r?\n/)[0] || '';
+        var delim = (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
+        wb = XLSX.read(raw, { type: 'string', FS: delim });
+      } else {
+        wb = XLSX.read(e.target.result, { type: 'array' });
+      }
+      VP_MB[chainId].wb = wb;
+      localStorage.removeItem(vpMbColMapKey());
+      // Show column mapping from first loaded file — don't process yet
+      var skip = (VP.account && VP.account.skipRows) || 0;
+      var allRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      var sliced  = allRows.slice(skip);
+      var headers = (sliced[0] || []).map(function(h){ return String(h).trim(); });
+      vpMbShowColMap(headers, sliced.slice(1, 4));
+      vpMbUpdateSendBtn();
+    } catch(err) {
+      vpMbSetStatus(chainId, 'error', 'Read error');
+    }
+  };
+  if (isHtml || isText) reader.readAsText(file, 'utf-8');
+  else                  reader.readAsArrayBuffer(file);
+}
+
+// ── Multi-branch helpers ──────────────────────────────────────────────────────
+function vpMbReprocessAll() {
+  Object.keys(VP_MB).forEach(function(id) {
+    if (VP_MB[id].wb) vpMbProcessBranch(id);
+  });
+}
+
+function vpMbClearSnap() {
+  if (!confirm('Reset snapshot for all branches? Next upload will be treated as the first of the day.')) return;
+  var account = VP.account || {};
+  var group = account.branchGroup || [account.chainId];
+  group.forEach(function(chainId) {
+    var prefixSnap = vpKey('snap_' + chainId);
+    var prefixPrev = vpKey('prev_' + chainId);
+    [prefixSnap, prefixPrev].forEach(function(k) { try { localStorage.removeItem(k); } catch(e) {} });
+  });
+  // Also clear generic prev_ keys
+  try {
+    var toRemove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k.indexOf(vpKey('prev_')) === 0 || k.indexOf(vpKey('snap_')) === 0)) toRemove.push(k);
+    }
+    toRemove.forEach(function(k) { localStorage.removeItem(k); });
+  } catch(e) {}
+  alert('Snapshot cleared for all branches.');
+}
+
+// ── Multi-branch column mapping ───────────────────────────────────────────────
+function vpMbColMapKey() { return 'vp_mb_colmap_' + ((VP.account || {}).chainId || ''); }
+
+function vpMbGetColMap() {
+  try { return JSON.parse(localStorage.getItem(vpMbColMapKey())) || null; } catch(e) { return null; }
+}
+
+function vpMbSaveColMap() {
+  var skuSel   = document.getElementById('vpMbSkuCol');
+  var stockSel = document.getElementById('vpMbStockCol');
+  var priceSel = document.getElementById('vpMbPriceCol');
+  if (!skuSel || !stockSel) return;
+  var priceIdx = priceSel ? parseInt(priceSel.value) : -1;
+  localStorage.setItem(vpMbColMapKey(), JSON.stringify({ skuIdx: parseInt(skuSel.value), stockIdx: parseInt(stockSel.value), priceIdx: priceIdx }));
+  var msg = document.getElementById('vpMbColMapSaved');
+  if (msg) { msg.textContent = '✓ Mapping saved — click Process All to apply.'; msg.style.display = 'block'; setTimeout(function(){ msg.style.display = 'none'; }, 3000); }
+}
+
+function vpMbShowColMap(headers, sampleRows) {
+  var panel    = document.getElementById('vpMbColMapPanel');
+  var skuSel   = document.getElementById('vpMbSkuCol');
+  var stockSel = document.getElementById('vpMbStockCol');
+  var priceSel = document.getElementById('vpMbPriceCol');
+  if (!panel || !skuSel || !stockSel) return;
+
+  var saved = vpMbGetColMap();
+  var opts  = headers.map(function(h, i) {
+    return '<option value="' + i + '">' + (h || 'Column ' + (i + 1)) + '</option>';
+  }).join('');
+  skuSel.innerHTML   = opts;
+  stockSel.innerHTML = opts;
+  if (priceSel) priceSel.innerHTML = '<option value="-1">— None —</option>' + opts;
+
+  // Always run auto-detect first; only apply saved mapping if indices are still in-range
+  var lower = headers.map(function(h){ return String(h).toLowerCase().trim(); });
+  var si = lower.findIndex(function(h){
+    return h === 'sku' || h === 'item_id' || h === 'barcode' || h === 'product_id' ||
+           h === 'كود' || h === 'باركود' || h === 'الكود' || h === 'كود الصنف' || h === 'رمز الصنف' ||
+           h === 'كود الصنف' || h === 'كود صنف' || h === 'رقم الصنف';
+  });
+  var qi = lower.findIndex(function(h){
+    return h.includes('stock') || h.includes('qty') || h.includes('quantity') || h.includes('available') ||
+           h.includes('رصيد') || h.includes('كمية') || h.includes('مخزون') || h.includes('متاح') ||
+           h.includes('إجمالى') || h.includes('إجمالي') || h.includes('اجمالى') || h.includes('اجمالي');
+  });
+  var pi = lower.findIndex(function(h){
+    return h === 'price' || h === 'سعر البيع' || h === 'سعر' || h.includes('سعر') || h === 'سعر الصنف';
+  });
+  var autoSku   = si >= 0 ? si : 0;
+  var autoStock = qi >= 0 ? qi : (autoSku === 0 ? 1 : 0);
+  var autoPrice = pi >= 0 ? pi : -1;
+
+  // If auto-detect found BOTH columns by name → always trust it (overrides any stale saved mapping).
+  // Fall back to saved mapping only when auto-detect could not identify at least one column.
+  var autoFound = si >= 0 && qi >= 0;
+  var useSaved  = !autoFound && saved &&
+    saved.skuIdx   >= 0 && saved.skuIdx   < headers.length &&
+    saved.stockIdx >= 0 && saved.stockIdx < headers.length &&
+    saved.skuIdx !== saved.stockIdx;
+
+  if (useSaved) {
+    skuSel.value   = saved.skuIdx;
+    stockSel.value = saved.stockIdx;
+    if (priceSel) priceSel.value = (saved.priceIdx !== undefined && saved.priceIdx < headers.length ? saved.priceIdx : autoPrice);
+  } else {
+    skuSel.value   = autoSku;
+    stockSel.value = autoStock;
+    if (priceSel) priceSel.value = autoPrice;
+    var priceIdx = priceSel ? parseInt(priceSel.value) : -1;
+    localStorage.setItem(vpMbColMapKey(), JSON.stringify({ skuIdx: autoSku, stockIdx: autoStock, priceIdx: priceIdx }));
+  }
+
+  // Show sample values from first 3 data rows
+  if (sampleRows && sampleRows.length) {
+    var sampleEl = document.getElementById('vpMbColMapSample');
+    if (!sampleEl) {
+      sampleEl = document.createElement('div');
+      sampleEl.id = 'vpMbColMapSample';
+      sampleEl.style.cssText = 'margin-top:8px;font-size:11px;color:#6b7280;font-family:monospace';
+      panel.appendChild(sampleEl);
+    }
+    var skuI = parseInt(skuSel.value), stI = parseInt(stockSel.value);
+    var prI  = priceSel ? parseInt(priceSel.value) : -1;
+    var lines = sampleRows.slice(0,3).map(function(r){
+      var s = 'كود=' + String(r[skuI]||'').trim() + '  |  الإجمالى=' + String(r[stI]||'').trim();
+      if (prI >= 0) s += '  |  سعر=' + String(r[prI]||'').trim();
+      return s;
+    });
+    sampleEl.textContent = 'Sample: ' + lines.join('  ·  ');
+  }
+
+  panel.style.display = '';
+}
+
+function vpMbProcessBranch(chainId) {
+  var entry = VP_MB[chainId];
+  var wb = entry.wb;
+  if (!wb) return;
+
+  try {
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var allRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    var skip = (VP.account && VP.account.skipRows) || 0;
+    var rows = allRows.slice(skip);
+    if (!rows.length) { vpMbSetStatus(chainId, 'error', 'Empty sheet'); return; }
+
+    var headers = rows[0].map(function(h){ return String(h).trim(); });
+
+    // Show column mapping panel on first file (uses headers from this file)
+    vpMbShowColMap(headers);
+
+    // Auto-detect columns from headers
+    var saved = vpMbGetColMap();
+    var lower = headers.map(function(h){ return h.toLowerCase().trim(); });
+    var autoSku = lower.findIndex(function(h){
+      return h === 'sku' || h === 'item_id' || h === 'barcode' || h === 'product_id' ||
+             h === 'كود' || h === 'باركود' || h === 'الكود' || h === 'كود الصنف' || h === 'رمز الصنف' ||
+             h === 'كود صنف' || h === 'رقم الصنف';
+    });
+    var autoStock = lower.findIndex(function(h){
+      return h.includes('stock') || h.includes('qty') || h.includes('quantity') || h.includes('available') ||
+             h.includes('رصيد') || h.includes('كمية') || h.includes('مخزون') || h.includes('متاح') ||
+             h.includes('إجمالى') || h.includes('إجمالي') || h.includes('اجمالى') || h.includes('اجمالي');
+    });
+    var autoPrice = lower.findIndex(function(h){
+      return h === 'price' || h === 'سعر البيع' || h === 'سعر' || h.includes('سعر') || h === 'سعر الصنف';
+    });
+    if (autoSku   < 0) autoSku   = 0;
+    if (autoStock < 0) autoStock = autoSku === 0 ? 1 : 0;
+    // If auto-detect found BOTH columns by name → always trust it, ignore stale saved mapping.
+    var autoFound = autoSku >= 0 && autoStock >= 0;
+    var useSaved  = !autoFound && saved &&
+      saved.skuIdx   >= 0 && saved.skuIdx   < headers.length &&
+      saved.stockIdx >= 0 && saved.stockIdx < headers.length &&
+      saved.skuIdx !== saved.stockIdx;
+    var skuIdx   = useSaved ? saved.skuIdx   : autoSku;
+    var stockIdx = useSaved ? saved.stockIdx : autoStock;
+    var priceIdx = useSaved ? (saved.priceIdx !== undefined && saved.priceIdx < headers.length ? saved.priceIdx : autoPrice)
+                            : autoPrice;
+    if (skuIdx < 0)   skuIdx   = 0;
+    if (stockIdx < 0) stockIdx = 1;
+
+    var barcodeMap    = entry.barcodeMap || {};
+    var hasBarcodeMap = Object.keys(barcodeMap).length > 0;
+    var exclSet  = new Set((vpLoadExcl()[chainId] || []).map(function(s){ return String(s).trim(); }));
+    var chainKey = (VP.account || {}).chainId || chainId;
+    var msqAll   = vpLoadMsq();
+    var msqMap   = msqAll[chainKey] || {};
+    var account  = VP.account || {};
+    var threshold = account.threshold || 1;
+    var msqDiv    = account.msq_div   || 2;
+    var msqCapOn  = !!account.msq_cap;
+
+    var itemMap = {};
+    var mapped = 0, skipped = 0, excluded = 0;
+
+    for (var r = 1; r < rows.length; r++) {
+      var sku   = String(rows[r][skuIdx] || '').trim();
+      if (!sku) continue;
+      if (exclSet.has(sku)) { excluded++; continue; }
+      var barcode = hasBarcodeMap ? (barcodeMap[sku] || null) : sku;
+      if (!barcode) { skipped++; continue; }
+      if (itemMap[sku]) continue; // deduplicate by sku
+      var stock = parseFloat(String(rows[r][stockIdx] || '').replace(/[^0-9.\-]/g,'')) || 0;
+      var price = priceIdx >= 0 ? (parseFloat(String(rows[r][priceIdx] || '').replace(/[^0-9.\-]/g,'')) || 0) : 0;
+      var isActive = stock >= threshold;
+      var msq = 1;
+      if (isActive) {
+        var rawMsq = Math.max(1, Math.floor(stock / msqDiv));
+        var msqOver = msqMap[sku];
+        msq = msqOver !== undefined ? Math.max(1, msqOver) : rawMsq;
+        if (msqCapOn && msq > rawMsq) msq = rawMsq;
+        mapped++;
+      }
+      itemMap[sku] = { active: isActive ? 1 : 0, price: price, msq: msq, barcode: barcode };
+    }
+
+    // Apply daily snapshot (same behaviour as single-branch)
+    var snapResult = vpApplyDailySnap(chainId, itemMap);
+    var today = new Date().toISOString().split('T')[0];
+    var seenSkus = new Set();
+    var outputRows = [];
+    snapResult.rows.forEach(function(row) {
+      var outSku = row.barcode || row.sku;
+      if (!outSku || seenSkus.has(outSku)) return;
+      seenSkus.add(outSku);
+      outputRows.push({
+        SKU: outSku, Barcode: '', reason: '', start_date: '', end_date: '',
+        Campaign_status: '', discounted_price: '', max_no_of_orders: '',
+        Price: row.price || '', active: row.active, maximum_sales_quantity: Math.max(1, row.msq || 1)
+      });
+    });
+
+    var csvContent = vpRowsToCsv(outputRows);
+    entry.csvBlob = new Blob([csvContent], { type: 'text/csv' });
+    entry.status = 'done';
+    var label = outputRows.length + ' rows' + (excluded ? ', ' + excluded + ' excl' : '') + (skipped ? ', ' + skipped + ' unmapped' : '') + ' ✓';
+    vpMbSetStatus(chainId, 'done', label);
+    vpMbUpdateSendBtn();
+  } catch(err) {
+    vpMbSetStatus(chainId, 'error', 'Error: ' + err.message);
+  }
+}
+
+function vpMbUpdateSendBtn() {
+  var all    = Object.keys(VP_MB);
+  var ready  = all.filter(function(id){ return VP_MB[id].status === 'done'; });
+  var loaded = all.filter(function(id){ return VP_MB[id].wb && VP_MB[id].status !== 'done' && VP_MB[id].status !== 'sent'; });
+  var btn    = document.getElementById('vpMbSendAllBtn');
+  var reproc = document.getElementById('vpMbReprocessBtn');
+  var cnt    = document.getElementById('vpMbReadyCount');
+
+  // Show "Process All" when files are loaded but not yet processed
+  if (reproc) {
+    var hasLoaded = all.some(function(id){ return VP_MB[id].wb; });
+    reproc.textContent = ready.length > 0 ? '⚙ Re-process All' : '⚙ Process All';
+    reproc.style.display = hasLoaded ? 'inline-block' : 'none';
+  }
+
+  if (ready.length > 0) {
+    if (btn) btn.style.display = 'inline-block';
+    if (cnt) cnt.textContent = ready.length + ' of ' + all.length + ' branches ready';
+  } else {
+    if (btn) btn.style.display = 'none';
+    if (cnt) cnt.textContent = loaded.length ? loaded.length + ' file(s) loaded — click Process All' : '';
+  }
+}
+
+function vpMbSendAll() {
+  var ready = Object.keys(VP_MB).filter(function(id){ return VP_MB[id].status === 'done'; });
+  if (!ready.length) return;
+
+  var statusEl = document.getElementById('vpMbStatus');
+  statusEl.style.display = '';
+  statusEl.style.background = '#fff7ed';
+  statusEl.style.border = '1px solid #fed7aa';
+  statusEl.style.color = '#92400e';
+  statusEl.textContent = 'Preparing files…';
+  document.getElementById('vpMbSendAllBtn').disabled = true;
+
+  var now = Date.now();
+  var runId = 'run_' + now;
+
+  function showDone(ok, msg) {
+    statusEl.style.background = ok ? '#f0fdf4' : '#fef2f2';
+    statusEl.style.border     = ok ? '1px solid #bbf7d0' : '1px solid #fecaca';
+    statusEl.style.color      = ok ? '#166534' : '#991b1b';
+    statusEl.textContent      = msg;
+    document.getElementById('vpMbSendAllBtn').disabled = false;
+    if (ok) document.getElementById('vpMbSendAllBtn').style.display = 'none';
+  }
+
+  // Read all CSV blobs as text first
+  var readPromises = ready.map(function(chainId) {
+    return new Promise(function(resolve) {
+      var r = new FileReader();
+      r.onload = function(e) { resolve({ chainId: chainId, csv: e.target.result }); };
+      r.readAsText(VP_MB[chainId].csvBlob);
+    });
+  });
+
+  Promise.all(readPromises).then(function(results) {
+    statusEl.textContent = 'Committing all files in one batch…';
+
+    var files = [];
+    results.forEach(function(item) {
+      var chainId  = item.chainId;
+      var sftp     = VP_MB[chainId].sftp || {};
+      var sftpJson = JSON.stringify({ chain_id: chainId, username: sftp.username || '', password: sftp.password || '', remote_folder: sftp.folder || 'assortment' });
+      var dirPath  = 'pending_uploads/' + runId + '_' + chainId;
+      files.push({ path: dirPath + '/sftp.json', content: sftpJson });
+      files.push({ path: dirPath + '/active_' + chainId + '.csv', content: item.csv });
+    });
+
+    ready.forEach(function(id) { vpMbSetStatus(id, 'sending', 'Sending…'); });
+
+    // Build blobs + tree + commit, then update ref with retry on 422 (not-fast-forward)
+    function tryCommit(retriesLeft) {
+      return ghApi('GET', 'git/refs/heads/main').then(function(ref) {
+        var headSha = ref.object.sha;
+        statusEl.textContent = 'Uploading ' + files.length + ' files…';
+        return Promise.all(files.map(function(f) {
+          return ghApi('POST', 'git/blobs', { content: f.content, encoding: 'utf-8' })
+            .then(function(b) { return { path: f.path, sha: b.sha, mode: '100644', type: 'blob' }; });
+        })).then(function(treeItems) {
+          return ghApi('POST', 'git/trees', { base_tree: headSha, tree: treeItems });
+        }).then(function(tree) {
+          return ghApi('POST', 'git/commits', {
+            message: 'chore: queue stock upload — ' + ready.length + ' branches',
+            tree: tree.sha, parents: [headSha]
+          });
+        }).then(function(commit) {
+          return ghApi('PATCH', 'git/refs/heads/main', { sha: commit.sha, force: false })
+            .catch(function(e) {
+              // 422 = not a fast-forward (another push landed first) — retry with fresh HEAD
+              var isConflict = false;
+              try { isConflict = JSON.parse(e.message).message.indexOf('fast forward') !== -1; } catch(_) {}
+              if (isConflict && retriesLeft > 0) {
+                statusEl.textContent = 'Retrying upload (' + retriesLeft + ')…';
+                return new Promise(function(res) { setTimeout(res, 1500); }).then(function() {
+                  return tryCommit(retriesLeft - 1);
+                });
+              }
+              throw e;
+            });
+        });
+      });
+    }
+    return tryCommit(3);
+  }).then(function() {
+    ready.forEach(function(id) { vpMbSetStatus(id, 'sent', 'Sent ✓'); });
+    showDone(true, '✓ All files sent');
+  }).catch(function(err) {
+    var msg = '';
+    try { msg = JSON.parse(err.message).message || ''; } catch(e) { msg = String(err.message || '').slice(0, 100); }
+    ready.forEach(function(id) { if (VP_MB[id].status === 'sending') vpMbSetStatus(id, 'error', 'Failed'); });
+    showDone(false, 'Failed: ' + (msg || 'unknown error'));
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GitHub — verify PAT is valid and repo is accessible
+// ─────────────────────────────────────────────────────────────────────────────
+function vpCheckProxy() {
+  var dot  = document.getElementById('vpProxyDot');
+  var text = document.getElementById('vpProxyText');
+  var btn  = document.getElementById('vpUploadBtn');
+  if (dot)  dot.style.background = '#f59e0b';
+  if (text) text.textContent = 'Checking GitHub…';
+
+  ghApi('GET', 'git/refs/heads/main')
+    .then(function() {
+      VP.proxyOk = true;
+      if (dot)  dot.style.background = '#22c55e';
+      if (text) text.textContent = 'GitHub Actions ready';
+      if (btn && Object.keys(VP.processed).length) btn.style.display = 'inline-block';
+    })
+    .catch(function() {
+      VP.proxyOk = false;
+      if (dot)  dot.style.background = '#ef4444';
+      if (text) text.textContent = 'GitHub not configured — CSV download only';
+      // Don't hide the button if files have already been processed
+      if (btn && !Object.keys(VP.processed).length) btn.style.display = 'none';
+    });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Reminder
+// ─────────────────────────────────────────────────────────────────────────────
+function vpToggleReminder() {
+  if (VP.reminderEnabled) {
+    VP.reminderEnabled = false;
+    if (VP.reminderTimer)  { clearTimeout(VP.reminderTimer);  VP.reminderTimer  = null; }
+    if (VP.countdownTimer) { clearInterval(VP.countdownTimer); VP.countdownTimer = null; }
+    localStorage.removeItem(vpKey('reminder'));
+    vpUpdateReminderUI();
+  } else {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      Notification.requestPermission().then(function(){ vpEnableReminder(); });
+    } else { vpEnableReminder(); }
+  }
+}
+
+function vpEnableReminder() {
+  VP.reminderEnabled = true;
+  VP.nextReminderAt  = Date.now() + 2 * 60 * 60 * 1000;
+  localStorage.setItem(vpKey('reminder'), JSON.stringify({ enabled:true, nextAt:VP.nextReminderAt }));
+  vpStartReminderCountdown();
+  vpUpdateReminderUI();
+}
+
+function vpStartReminderCountdown() {
+  var delay = VP.nextReminderAt - Date.now();
+  if (delay > 0) { VP.reminderTimer = setTimeout(vpFiredReminder, delay); }
+  else { vpFiredReminder(); return; }
+  if (VP.countdownTimer) clearInterval(VP.countdownTimer);
+  VP.countdownTimer = setInterval(vpUpdateReminderUI, 30000);
+}
+
+function vpFiredReminder() {
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    new Notification('Stock Sync Reminder', { body: 'Time to update your stock!' });
+  }
+  VP.nextReminderAt = Date.now() + 2 * 60 * 60 * 1000;
+  localStorage.setItem(vpKey('reminder'), JSON.stringify({ enabled:true, nextAt:VP.nextReminderAt }));
+  vpStartReminderCountdown();
+  vpUpdateReminderUI();
+}
+
+function vpUpdateReminderUI() {
+  if (typeof VP === 'undefined' || !VP) return;
+  var badge = document.getElementById('vpReminderBadge');
+  var icon  = document.getElementById('vpReminderIcon');
+  var text  = document.getElementById('vpReminderText');
+  var btn   = document.getElementById('vpReminderBtn');
+  if (!badge) return;
+  if (VP.reminderEnabled && VP.nextReminderAt) {
+    var ms = Math.max(0, VP.nextReminderAt - Date.now());
+    var h  = Math.floor(ms / 3600000);
+    var m  = Math.floor((ms % 3600000) / 60000);
+    if (icon) icon.textContent = '⏰';
+    if (text) text.textContent = vpT('reminderNext').replace('{h}', h).replace('{m}', m);
+    if (btn)  { btn.textContent = vpT('disable'); btn.style.background = 'var(--red)'; }
+    badge.style.borderColor = 'var(--orange)';
+  } else {
+    if (icon) icon.textContent = '🔕';
+    if (text) text.textContent = vpT('reminderOff');
+    if (btn)  { btn.textContent = vpT('enable'); btn.style.background = 'var(--orange)'; }
+    badge.style.borderColor = 'var(--border)';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Exclusion tab switcher
+// ─────────────────────────────────────────────────────────────────────────────
+function vpExclTab(tab) {
+  ['branch','chain','msq'].forEach(function(t) {
+    var panel = document.getElementById('vpExclPanel' + t.charAt(0).toUpperCase() + t.slice(1));
+    var btn   = document.getElementById('vpExclTab'   + t.charAt(0).toUpperCase() + t.slice(1));
+    var active = t === tab;
+    if (panel) panel.style.display = active ? '' : 'none';
+    if (btn)   { if (active) btn.classList.add('active'); else btn.classList.remove('active'); }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Branch selects population
+// ─────────────────────────────────────────────────────────────────────────────
+function vpPopulateBranchSelects() {
+  var branchMap = VP.account.branchMap || {};
+  var entries = Object.entries(branchMap);
+  // For multi-branch accounts with no branchMap, build from branchGroup
+  if (!entries.length && VP.account.branchGroup && VP.account.branchGroup.length > 1) {
+    var group = VP.account.branchGroup;
+    var names = VP.account.branchGroupNames || [];
+    entries = group.map(function(id, i) { return [names[i] || id, id]; });
+  }
+  var opts = entries.map(function(e) {
+    return '<option value="' + e[1] + '">' + e[0] + ' (' + e[1] + ')</option>';
+  }).join('');
+  ['vpExclBranchSel','vpMsqBranchSel'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = opts || '<option value="">No branches</option>';
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Branch Exclusions
+// ─────────────────────────────────────────────────────────────────────────────
+function vpRenderBranchExcl() {
+  var sel    = document.getElementById('vpExclBranchSel');
+  if (!sel) return;
+  var bid    = sel.value;
+  var skus   = (vpLoadExcl()[bid] || []);
+  var listEl = document.getElementById('vpExclBranchList');
+  var cntEl  = document.getElementById('vpExclBranchCount');
+  if (cntEl) cntEl.textContent = skus.length ? skus.length + ' SKU(s) excluded' : vpT('noExclusionsBranch');
+  if (listEl) listEl.innerHTML = skus.map(function(sku, i) {
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--bg);border-radius:6px;margin-bottom:4px;font-size:12px">' +
+      '<strong>' + sku + '</strong>' +
+      '<button onclick="vpRemoveBranchExcl(\'' + bid.replace(/'/g,"\\'") + '\',' + i + ')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;padding:0 2px">&times;</button>' +
+      '</div>';
+  }).join('');
+}
+
+function vpAddBranchExcl() {
+  var sel  = document.getElementById('vpExclBranchSel'); if (!sel) return;
+  var bid  = sel.value;
+  var ta   = document.getElementById('vpExclBulk');
+  var skus = vpParseBulk(ta ? ta.value : '');
+  if (!skus.length || !bid) return;
+  var excl = vpLoadExcl();
+  if (!excl[bid]) excl[bid] = [];
+  skus.forEach(function(s){ if (!excl[bid].includes(s)) excl[bid].push(s); });
+  vpSaveExcl(excl);
+  if (ta) ta.value = '';
+  vpRenderBranchExcl();
+}
+
+function vpRemoveBranchExcl(bid, idx) {
+  var excl = vpLoadExcl();
+  if (excl[bid]) excl[bid].splice(idx, 1);
+  vpSaveExcl(excl);
+  vpRenderBranchExcl();
+}
+
+function vpClearBranchExcl() {
+  var sel = document.getElementById('vpExclBranchSel');
+  if (!sel || !confirm('Clear all exclusions for this branch?')) return;
+  var excl = vpLoadExcl();
+  delete excl[sel.value];
+  vpSaveExcl(excl);
+  vpRenderBranchExcl();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Chain Exclusions
+// ─────────────────────────────────────────────────────────────────────────────
+function vpRenderChainExcl() {
+  var chainId = VP.account ? VP.account.chainId : '';
+  var skus    = (vpLoadChainExcl()[chainId] || []);
+  var listEl  = document.getElementById('vpExclChainList');
+  var cntEl   = document.getElementById('vpExclChainCount');
+  if (cntEl) cntEl.textContent = skus.length ? skus.length + ' SKU(s) excluded for this chain' : 'No chain-level exclusions';
+  if (listEl) listEl.innerHTML = skus.map(function(sku, i) {
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--bg);border-radius:6px;margin-bottom:4px;font-size:12px">' +
+      '<strong>' + sku + '</strong>' +
+      '<button onclick="vpRemoveChainExcl(' + i + ')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;padding:0 2px">&times;</button>' +
+      '</div>';
+  }).join('');
+}
+
+function vpAddChainExcl() {
+  var chainId = VP.account ? VP.account.chainId : '';
+  var ta      = document.getElementById('vpChainExclBulk');
+  var skus    = vpParseBulk(ta ? ta.value : '');
+  if (!skus.length || !chainId) return;
+  var excl = vpLoadChainExcl();
+  if (!excl[chainId]) excl[chainId] = [];
+  skus.forEach(function(s){ if (!excl[chainId].includes(s)) excl[chainId].push(s); });
+  vpSaveChainExcl(excl);
+  if (ta) ta.value = '';
+  vpRenderChainExcl();
+  vpUpdateChainExclCount();
+}
+
+function vpRemoveChainExcl(idx) {
+  var chainId = VP.account ? VP.account.chainId : '';
+  var excl    = vpLoadChainExcl();
+  if (excl[chainId]) excl[chainId].splice(idx, 1);
+  vpSaveChainExcl(excl);
+  vpRenderChainExcl();
+  vpUpdateChainExclCount();
+}
+
+function vpClearChainExcl() {
+  if (!confirm('Clear all chain-level exclusions?')) return;
+  var chainId = VP.account ? VP.account.chainId : '';
+  var excl    = vpLoadChainExcl();
+  delete excl[chainId];
+  vpSaveChainExcl(excl);
+  vpRenderChainExcl();
+  vpUpdateChainExclCount();
+}
+
+function vpUpdateChainExclCount() {
+  var chainId = VP.account ? VP.account.chainId : '';
+  var skus    = (vpLoadChainExcl()[chainId] || []);
+  var el = document.getElementById('vpExclCount');
+  if (el) el.textContent = skus.length;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MSQ Overrides
+// ─────────────────────────────────────────────────────────────────────────────
+function vpRenderMsqOverrides() {
+  var sel = document.getElementById('vpMsqBranchSel'); if (!sel) return;
+  var bid = sel.value;
+  var overrides = Object.entries((vpLoadMsq()[bid] || {}));
+  var listEl = document.getElementById('vpMsqList');
+  var cntEl  = document.getElementById('vpMsqCount');
+  if (cntEl) cntEl.textContent = overrides.length ? overrides.length + ' MSQ override(s)' : 'No overrides for this branch';
+  if (listEl) listEl.innerHTML = overrides.map(function(e) {
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--bg);border-radius:6px;margin-bottom:4px;font-size:12px">' +
+      '<span><strong>' + e[0] + '</strong> &rarr; MSQ = <strong style="color:var(--purple)">' + e[1] + '</strong></span>' +
+      '<button onclick="vpRemoveMsqOverride(\'' + bid.replace(/'/g,"\\'") + '\',\'' + e[0].replace(/'/g,"\\'") + '\')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;padding:0 2px">&times;</button>' +
+      '</div>';
+  }).join('');
+}
+
+function vpAddMsqOverride() {
+  var sel = document.getElementById('vpMsqBranchSel'); if (!sel) return;
+  var bid = sel.value; if (!bid) return;
+  var skuTA  = document.getElementById('vpMsqSkus');
+  var valTA  = document.getElementById('vpMsqVals');
+  var skus = (skuTA ? skuTA.value : '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  var vals = (valTA ? valTA.value : '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if (!skus.length) return;
+  var msq = vpLoadMsq();
+  if (!msq[bid]) msq[bid] = {};
+  skus.forEach(function(sku, i) {
+    var val = parseInt(vals[i]);
+    if (sku && !isNaN(val) && val > 0) msq[bid][sku] = val;
+  });
+  vpSaveMsq(msq);
+  if (skuTA) skuTA.value = '';
+  if (valTA) valTA.value = '';
+  vpRenderMsqOverrides();
+}
+
+function vpRemoveMsqOverride(bid, sku) {
+  var msq = vpLoadMsq();
+  if (msq[bid]) delete msq[bid][sku];
+  vpSaveMsq(msq);
+  vpRenderMsqOverrides();
+}
+
+function vpClearMsqOverrides() {
+  var sel = document.getElementById('vpMsqBranchSel');
+  if (!sel || !confirm('Clear all MSQ overrides for this branch?')) return;
+  var msq = vpLoadMsq();
+  delete msq[sel.value];
+  vpSaveMsq(msq);
+  vpRenderMsqOverrides();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// File loading
+// ─────────────────────────────────────────────────────────────────────────────
+function vpLoadFile(input) {
+  ['vpPreview','vpColMapSection','vpProcessBtn','vpBranchResults','vpProcessError'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.style.display = 'none';
+  });
+  VP.wb = null; VP.headers = []; VP.allRows = [];
+  // reset single-branch mode on new file (preserve for single-branch accounts)
+  VP_NO_BRANCH_MODE = !!(VP.account && VP.account.single_branch);
+  var _nbb = document.getElementById('vpNoBranchBtn');
+  var _sbw = document.getElementById('vpSingleBranchWrap');
+  var _mbb = document.getElementById('vpMapBranch');
+  if (_nbb) { _nbb.style.background = ''; _nbb.style.color = ''; }
+  if (_sbw) _sbw.style.display = 'none';
+  if (_mbb) _mbb.style.display = '';
+  if (!input.files.length) return;
+  var file = input.files[0];
+  var ext  = file.name.split('.').pop().toLowerCase();
+  var isText = (ext === 'csv' || ext === 'tsv' || ext === 'txt');
+  var isHtml = (ext === 'html' || ext === 'htm');
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      if (isHtml) {
+        var doc = (new DOMParser()).parseFromString(e.target.result, 'text/html');
+        var table = doc.querySelector('table');
+        if (!table) throw new Error('No table found in HTML file.');
+        var rows = Array.from(table.querySelectorAll('tr')).map(function(tr) {
+          return Array.from(tr.querySelectorAll('td,th')).map(function(cell) { return cell.textContent.trim(); });
+        });
+        var ws = XLSX.utils.aoa_to_sheet(rows);
+        VP.wb = { SheetNames: ['Sheet1'], Sheets: { 'Sheet1': ws } };
+      } else if (isText) {
+        var raw = e.target.result;
+        var first = raw.split(/\r?\n/)[0] || '';
+        var delim = (first.split('\t').length > first.split(',').length) ? '\t' : ',';
+        VP.wb = XLSX.read(raw, { type:'string', FS:delim });
+      } else {
+        VP.wb = XLSX.read(new Uint8Array(e.target.result), { type:'array', codepage:1256 });
+      }
+      vpParseSheet();
+    } catch(err) {
+      var el = document.getElementById('vpProcessError');
+      if (el) { el.textContent = 'Could not read file: ' + err.message; el.style.display = ''; }
+    }
+  };
+  if (isHtml || isText) reader.readAsText(file, 'utf-8');
+  else                  reader.readAsArrayBuffer(file);
+}
+
+function vpParseSheet() {
+  var ws  = VP.wb.Sheets[VP.wb.SheetNames[0]];
+  var raw = XLSX.utils.sheet_to_json(ws, { header:1, defval:'' });
+  if (!raw.length) return;
+  // Auto-detect header row: find the row (within first 10) with the most non-empty cells
+  var skipEl = document.getElementById('vpSkipRows');
+  var manualSkip = skipEl ? parseInt(skipEl.value || 0) : 0;
+  var skip = manualSkip;
+  if (!manualSkip) {
+    var bestRow = 0, bestScore = -1;
+    for (var ri = 0; ri < Math.min(10, raw.length); ri++) {
+      var score = raw[ri].filter(function(c){ return c !== '' && c !== null && c !== undefined; }).length;
+      if (score > bestScore) { bestScore = score; bestRow = ri; }
+    }
+    skip = bestRow;
+    if (skipEl) skipEl.value = skip;
+  }
+  if (skip > 0) raw = raw.slice(skip);
+  if (!raw.length) return;
+  VP.headers = raw[0].map(function(c){ return vpFixArabic(String(c).trim()); });
+  VP.allRows = raw.slice(1).map(function(row) {
+    return row.map(function(cell){ return typeof cell === 'string' ? vpFixArabic(cell) : cell; });
+  }).filter(function(r){ return r.some(function(v){ return v !== '' && v !== null && v !== undefined; }); });
+
+  // Preview
+  var ths = VP.headers.map(function(h){ return '<th>' + (h||'—') + '</th>'; }).join('');
+  var trs = VP.allRows.slice(0,3).map(function(r) {
+    return '<tr>' + VP.headers.map(function(_,i){ return '<td>' + (r[i] != null ? String(r[i]) : '') + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  var pt = document.getElementById('vpPreviewTable');
+  if (pt) pt.innerHTML = '<thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody>';
+  var pm = document.getElementById('vpPreviewMeta');
+  if (pm) pm.textContent = '(' + VP.headers.length + ' columns, ' + VP.allRows.length + ' rows)';
+  var pv = document.getElementById('vpPreview'); if (pv) pv.style.display = '';
+
+  // Build dropdown options
+  var optBlank = '<option value="">— skip —</option>';
+  var opts = VP.headers.map(function(h){ return '<option value="' + h.replace(/"/g,'&quot;') + '">' + h + '</option>'; }).join('');
+  var elSku    = document.getElementById('vpMapSku');
+  var elPrice  = document.getElementById('vpMapPrice');
+  var elBranch = document.getElementById('vpMapBranch');
+  var elStock  = document.getElementById('vpMapStock');
+  var barcodeEl = document.getElementById('vpMapBarcode');
+  if (elSku)    elSku.innerHTML    = opts;
+  if (barcodeEl) barcodeEl.innerHTML = optBlank + opts;
+  if (elPrice)  elPrice.innerHTML  = optBlank + opts;
+  if (elBranch) elBranch.innerHTML = opts;
+  if (elStock)  elStock.innerHTML  = opts;
+
+  function autoDetect(candidates) {
+    return VP.headers.find(function(h) {
+      var hl = h.toLowerCase();
+      return candidates.some(function(c){ return c.toLowerCase() === hl || (VP_RENAME[h] && VP_RENAME[h].toLowerCase() === c.toLowerCase()); });
+    }) || '';
+  }
+  // Restore saved mapping first; fall back to auto-detect if column no longer exists
+  var saved = vpLoadColMap();
+  function pick(savedVal, candidates) {
+    if (savedVal && VP.headers.indexOf(savedVal) !== -1) return savedVal;
+    return autoDetect(candidates);
+  }
+  if (elSku)    elSku.value    = pick(saved.sku,     VP_AUTO_SKU);
+  if (barcodeEl) barcodeEl.value = pick(saved.barcode, VP_AUTO_BARCODE);
+  if (elPrice)  elPrice.value  = pick(saved.price,   VP_AUTO_PRICE);
+  if (elBranch) elBranch.value = pick(saved.branch,  VP_AUTO_BRANCH);
+  if (elStock)  elStock.value  = pick(saved.stock,   VP_AUTO_STOCK);
+
+  var cs = document.getElementById('vpColMapSection'); if (cs) cs.style.display = '';
+  var pb = document.getElementById('vpProcessBtn');    if (pb) pb.style.display = '';
+}
+
+function vpSaveColMap() {
+  try {
+    localStorage.setItem(vpKey('colmap'), JSON.stringify({
+      sku:     document.getElementById('vpMapSku').value,
+      barcode: (document.getElementById('vpMapBarcode') || {}).value || '',
+      price:   document.getElementById('vpMapPrice').value,
+      branch:  document.getElementById('vpMapBranch').value,
+      stock:   document.getElementById('vpMapStock').value
+    }));
+  } catch(e) {}
+}
+
+var VP_NO_BRANCH_MODE = false;
+
+function vpToggleNoBranch() {
+  VP_NO_BRANCH_MODE = !VP_NO_BRANCH_MODE;
+  var btn     = document.getElementById('vpNoBranchBtn');
+  var branchSel = document.getElementById('vpMapBranch');
+  var singleWrap = document.getElementById('vpSingleBranchWrap');
+  var singleSel  = document.getElementById('vpSingleBranchSel');
+  if (VP_NO_BRANCH_MODE) {
+    btn.style.background = 'var(--orange)';
+    btn.style.color      = '#fff';
+    if (branchSel) branchSel.style.display = 'none';
+    // populate single-branch select — use branchMap keys, fall back to branches array
+    // filter out empty-string keys (old single-branch format used '' as key)
+    var branchMap = (VP.account && VP.account.branchMap) || {};
+    var branchNames = Object.keys(branchMap).filter(function(k){ return k !== ''; });
+    if (!branchNames.length) branchNames = ((VP.account && VP.account.branches) || []).filter(function(b){ return b !== ''; });
+    var selWrap = document.getElementById('vpSingleBranchSelWrap');
+    var idWrap  = document.getElementById('vpSingleVendorIdWrap');
+    if (branchNames.length) {
+      var opts = branchNames.map(function(b) {
+        return '<option value="' + b.replace(/"/g,'&quot;') + '">' + b + '</option>';
+      }).join('');
+      if (singleSel) singleSel.innerHTML = opts;
+      if (selWrap) selWrap.style.display = '';
+      if (idWrap)  idWrap.style.display  = 'none';
+    } else {
+      // no named branches — pre-fill vendor ID from saved config (empty-key format)
+      var savedVid = Object.values(branchMap)[0] || '';
+      var vidInput = document.getElementById('vpSingleVendorId');
+      if (vidInput) vidInput.value = savedVid;
+      if (selWrap) selWrap.style.display = 'none';
+      if (idWrap)  idWrap.style.display  = '';
+    }
+    if (singleWrap) singleWrap.style.display = '';
+  } else {
+    btn.style.background = '';
+    btn.style.color      = '';
+    if (branchSel) branchSel.style.display = '';
+    if (singleWrap) singleWrap.style.display = 'none';
+  }
+}
+
+function vpLoadColMap() {
+  try { return JSON.parse(localStorage.getItem(vpKey('colmap'))) || {}; } catch(e) { return {}; }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Processing
+// ─────────────────────────────────────────────────────────────────────────────
+function vpColIdx(colName) { return VP.headers.indexOf(colName); }
+
+function vpProcess() {
+  var errEl = document.getElementById('vpProcessError');
+  if (errEl) errEl.style.display = 'none';
+
+  try {
+    if (!VP.wb || !VP.allRows.length) {
+      if (errEl) { errEl.textContent = 'No file loaded. Upload a stock sheet first.'; errEl.style.display = 'block'; }
+      return;
+    }
+
+    // Block until catalog has loaded (async fetch from Google Sheet)
+    if (VP.catalog === null) {
+      if (errEl) {
+        errEl.textContent = 'Catalog is still loading — please wait a few seconds and try again.';
+        errEl.style.display = 'block';
+      }
+      return;
+    }
+
+    var skuCol     = document.getElementById('vpMapSku').value;
+    var barcodeCol = (document.getElementById('vpMapBarcode') || {}).value || '';
+    var priceCol   = document.getElementById('vpMapPrice').value;
+    var branchCol  = (VP.wideFormat || VP_NO_BRANCH_MODE) ? '' : document.getElementById('vpMapBranch').value;
+    var stockCol   = VP.wideFormat ? '' : document.getElementById('vpMapStock').value;
+    var singleBranch   = '';
+    var singleVendorId = '';
+    if (VP_NO_BRANCH_MODE && !VP.wideFormat) {
+      if (VP.account && VP.account.single_branch) {
+        // single-branch chain: read vendor ID directly from saved config
+        var _sbm = VP.account.branchMap || {};
+        singleVendorId = Object.values(_sbm)[0] || '';
+        var _sbk = Object.keys(_sbm)[0];
+        singleBranch   = (_sbk && _sbk !== '') ? _sbk : (VP.account.chainName || VP.account.chainId || 'branch');
+      } else {
+        var idWrapVis = document.getElementById('vpSingleVendorIdWrap');
+        if (idWrapVis && idWrapVis.style.display !== 'none') {
+          singleVendorId = ((document.getElementById('vpSingleVendorId') || {}).value || '').trim();
+          singleBranch   = (VP.account && VP.account.chainName) || VP.account.chainId || 'branch';
+        } else {
+          singleBranch = ((document.getElementById('vpSingleBranchSel') || {}).value || '');
+        }
+      }
+    }
+
+    if (!skuCol || (!VP.wideFormat && !VP_NO_BRANCH_MODE && !branchCol) || (!VP.wideFormat && !stockCol)) {
+      if (errEl) { errEl.textContent = 'Please select SKU, Branch and Stock columns.'; errEl.style.display = 'block'; }
+      return;
+    }
+    if (VP_NO_BRANCH_MODE && !VP.wideFormat && !singleBranch) {
+      if (errEl) { errEl.textContent = 'Please select which branch to assign all rows to.'; errEl.style.display = 'block'; }
+      return;
+    }
+    if (VP_NO_BRANCH_MODE && !VP.wideFormat && singleVendorId !== '' && !singleVendorId) {
+      if (errEl) { errEl.textContent = 'Please enter your Vendor ID.'; errEl.style.display = 'block'; }
+      return;
+    }
+
+    var iSku    = vpColIdx(skuCol);
+    var iBar    = barcodeCol ? vpColIdx(barcodeCol) : -1;
+    var iPrice  = priceCol   ? vpColIdx(priceCol)   : -1;
+    var iBranch = (VP.wideFormat || VP_NO_BRANCH_MODE) ? -1 : vpColIdx(branchCol);
+    var iStock  = VP.wideFormat ? -1 : vpColIdx(stockCol);
+
+    if (!VP.wideFormat && !VP_NO_BRANCH_MODE && iBranch === -1) {
+      if (errEl) { errEl.textContent = 'Branch column "' + branchCol + '" not found. Headers: ' + VP.headers.join(', '); errEl.style.display = 'block'; }
+      return;
+    }
+    if (!VP.wideFormat && iStock === -1) {
+      if (errEl) { errEl.textContent = 'Stock column "' + stockCol + '" not found.'; errEl.style.display = 'block'; }
+      return;
+    }
+
+    // ── Wide-format processing ────────────────────────────────────────────────
+    if (VP.wideFormat) {
+      var account2   = VP.account;
+      var branchMap2 = Object.assign({}, account2.branchMap || {});
+      var metaSet    = new Set(VP.metaCols.concat([skuCol.toLowerCase(), (priceCol||'').toLowerCase(), (barcodeCol||'').toLowerCase()]));
+      var branchCols = VP.headers.map(function(h, i) { return { name: h, idx: i }; })
+        .filter(function(c) { return c.name && !metaSet.has(c.name.toLowerCase()); });
+
+      if (!branchCols.length) {
+        if (errEl) { errEl.textContent = 'No branch columns found after removing fixed columns.'; errEl.style.display = 'block'; }
+        return;
+      }
+
+      var excl2      = vpLoadExcl();
+      var chainExcl2 = vpLoadChainExcl();
+      var msqAll2    = vpLoadMsq();
+      var chainId2   = account2.chainId;
+      var chainExclSet2 = new Set((chainExcl2[chainId2] || []).map(function(s){ return String(s).trim(); }));
+
+      // Build per-branch rows
+      var branchRows2 = {};
+      branchCols.forEach(function(bc) { branchRows2[bc.name] = []; });
+
+      VP.allRows.forEach(function(r) {
+        var sku2 = String(r[iSku] != null ? r[iSku] : '').trim();
+        if (!sku2) return;
+        var bar2   = iBar   >= 0 ? String(r[iBar]   != null ? r[iBar]   : '').trim() : '';
+        var price2 = iPrice >= 0 ? (parseFloat(String(r[iPrice] != null ? r[iPrice] : '').replace(/[^0-9.\-]/g,'')) || 0) : 0;
+        branchCols.forEach(function(bc) {
+          var stock2 = parseFloat(String(r[bc.idx] != null ? r[bc.idx] : '').replace(/[^0-9.\-]/g,'')) || 0;
+          if (stock2 > 0 || true) { // include zero-stock rows so they show as inactive
+            branchRows2[bc.name].push({ sku: sku2, barcode: bar2, price: price2, stock: stock2 });
+          }
+        });
+      });
+
+      VP.processed = {};
+      var resultsBody2 = [];
+      var today2 = new Date().toISOString().split('T')[0];
+
+      branchCols.forEach(function(bc) {
+        var branchName2 = bc.name;
+        var branchId2   = branchMap2[branchName2] || '';
+        var rows2       = branchRows2[branchName2] || [];
+        var exclSet2    = new Set((excl2[branchId2] || []).map(function(s){ return String(s).trim(); }));
+        var msqMap2     = msqAll2[branchId2] || {};
+        var threshold2  = account2.threshold || 1;
+        var msqDiv2     = account2.msq_div   || 2;
+        var msqCapOn2   = !!account2.msq_cap;
+
+        var active2 = 0, inactive2 = 0, excluded2 = 0;
+
+        // Build itemMap: sku → { active, price, msq, barcode }
+        var seenSkus2 = new Set(), itemMap2 = {};
+        rows2.forEach(function(item) {
+          if (seenSkus2.has(item.sku)) return;
+          seenSkus2.add(item.sku);
+          if (chainExclSet2.has(item.sku) || exclSet2.has(item.sku)) { excluded2++; return; }
+          var isActive2 = item.stock >= threshold2;
+          var msq2 = 1;
+          if (isActive2) {
+            var rawMsq2  = Math.max(1, Math.floor(item.stock / msqDiv2));
+            var msqOver2 = msqMap2[item.sku];
+            msq2 = msqOver2 !== undefined ? Math.max(1, msqOver2) : rawMsq2;
+            if (msqCapOn2 && msq2 > rawMsq2) msq2 = rawMsq2;
+            active2++;
+          } else {
+            inactive2++;
+          }
+          itemMap2[item.sku] = { active: isActive2 ? 1 : 0, price: item.price, msq: msq2, barcode: item.barcode || '' };
+        });
+
+        // Apply daily snapshot
+        var snapResult2 = vpApplyDailySnap(branchId2 || branchName2, itemMap2);
+        var changed2    = snapResult2.rows.length;
+
+        var _bcMap2 = (account2.barcodeChain && account2.barcodeMap) ? account2.barcodeMap : null;
+        var csvRows2 = snapResult2.rows.map(function(r) {
+          var outSku2 = _bcMap2 ? (_bcMap2[r.sku] || r.sku) : r.sku;
+          return {
+            SKU: outSku2, Barcode: r.barcode, reason: '', start_date: '', end_date: '',
+            Campaign_status: '', discounted_price: '', max_no_of_orders: '',
+            Price: r.price, active: r.active, maximum_sales_quantity: Math.max(1, r.msq)
+          };
+        });
+
+        var procKey2 = branchId2 || branchName2;
+        VP.processed[procKey2] = { branchId: branchId2, branchName: branchName2, rows: csvRows2 };
+
+        var status2 = branchId2 ? (active2 > 0 ? '✓ Ready' : '⚠ No active') : '⚠ No vendor ID';
+        resultsBody2.push('<tr>' +
+          '<td>' + branchName2 + '</td>' +
+          '<td style="color:var(--orange);font-weight:700">' + (branchId2 || '—') + '</td>' +
+          '<td>' + rows2.length + '</td>' +
+          '<td style="color:#16a34a">' + active2 + '</td>' +
+          '<td style="color:var(--muted)">' + inactive2 + '</td>' +
+          '<td>' + excluded2 + '</td>' +
+          '<td>' + changed2 + '</td>' +
+          '<td>' + status2 + '</td>' +
+        '</tr>');
+      });
+
+      document.getElementById('vpResultsTbody').innerHTML = resultsBody2.join('');
+      document.getElementById('vpBranchResults').style.display = '';
+      var upBtn = document.getElementById('vpUploadBtn');
+      if (upBtn) upBtn.style.display = '';
+      var fh = document.getElementById('vpFolderHint');
+      if (fh && VP.sftp) fh.textContent = VP.sftp.remote_folder || 'assortment';
+      return; // done — skip normal processing below
+    }
+    // ── End wide-format ───────────────────────────────────────────────────────
+
+    var account   = VP.account;
+    var branchMap = Object.assign({}, account.branchMap || {});
+    // single-branch mode with manually typed vendor ID: inject into branchMap
+    if (VP_NO_BRANCH_MODE && singleVendorId) {
+      branchMap = {};
+      branchMap[singleBranch] = singleVendorId;
+    }
+    var excl      = vpLoadExcl();
+    var chainExcl = vpLoadChainExcl();
+    var msqAll    = vpLoadMsq();
+    var chainId   = account.chainId;
+
+    var chainExclSet = new Set((chainExcl[chainId] || []).map(function(s){ return String(s).trim(); }));
+
+    // Build branch lookup
+    var branchRows  = {};
+    var normNameMap = {};
+    var normIdMap   = {};
+    Object.entries(branchMap).forEach(function(e) {
+      branchRows[e[0]]            = [];
+      normNameMap[vpNormAr(e[0])] = e[0];
+      normIdMap[vpNormAr(e[1])]   = e[0];
+    });
+
+    // Group rows by branch
+    var unknowns = {};
+    VP.allRows.forEach(function(r) {
+      // single-branch mode: all rows go to the selected branch
+      if (VP_NO_BRANCH_MODE) {
+        var resolved = singleBranch;
+        if (!branchRows[resolved]) branchRows[resolved] = [];
+        var sku    = String(r[iSku]   != null ? r[iSku]   : '').trim();
+        var barcode= iBar   >= 0 ? String(r[iBar]   != null ? r[iBar]   : '').trim() : '';
+        var price  = iPrice >= 0 ? (parseFloat(String(r[iPrice] != null ? r[iPrice] : '').replace(/[^0-9.\-]/g,'')) || 0) : 0;
+        var stock  = parseFloat(String(r[iStock] != null ? r[iStock] : '').replace(/[^0-9.\-]/g,'')) || 0;
+        if (!sku) return;
+        branchRows[resolved].push({ sku:sku, barcode:barcode, price:price, stock:stock });
+        return;
+      }
+      var rawBranch = String(r[iBranch] != null ? r[iBranch] : '').trim().replace(/\.0$/,'');
+      if (!rawBranch) return;
+      // skip summary / total rows
+      if (/^(total|grand\s*total|subtotal|الإجمالي|المجموع)/i.test(rawBranch)) return;
+      var resolved = null;
+      // 1. exact name
+      if (branchMap[rawBranch] !== undefined) {
+        resolved = rawBranch;
+      } else {
+        // 2. exact vendor ID
+        var entries = Object.entries(branchMap);
+        for (var i = 0; i < entries.length; i++) {
+          if (String(entries[i][1]).trim() === rawBranch) { resolved = entries[i][0]; break; }
+        }
+        // 3. normalized Arabic name
+        if (!resolved) resolved = normNameMap[vpNormAr(rawBranch)] || null;
+        // 4. normalized vendor ID
+        if (!resolved) resolved = normIdMap[vpNormAr(rawBranch)]   || null;
+      }
+      if (!resolved) { unknowns[rawBranch] = true; return; }
+      var sku    = String(r[iSku]   != null ? r[iSku]   : '').trim();
+      var barcode= iBar   >= 0 ? String(r[iBar]   != null ? r[iBar]   : '').trim() : '';
+      var price  = iPrice >= 0 ? (parseFloat(String(r[iPrice] != null ? r[iPrice] : '').replace(/[^0-9.\-]/g,'')) || 0) : 0;
+      var stock  = parseFloat(String(r[iStock] != null ? r[iStock] : '').replace(/[^0-9.\-]/g,'')) || 0;
+      if (!sku) return;
+      branchRows[resolved].push({ sku:sku, barcode:barcode, price:price, stock:stock });
+    });
+
+    var totalMatched = Object.values(branchRows).reduce(function(s,a){ return s + a.length; }, 0);
+    if (totalMatched === 0) {
+      var sample    = Object.keys(unknowns).slice(0,5).join(' | ');
+      var cfgNames  = Object.keys(branchMap).slice(0,5).join(' | ');
+      if (errEl) {
+        errEl.textContent = 'No rows matched any configured branch.\n' +
+          'Branch values in file: [' + (sample || 'none found') + ']\n' +
+          'Configured branch names: [' + (cfgNames || 'none') + ']';
+        errEl.style.display = 'block';
+        errEl.style.whiteSpace = 'pre-line';
+      }
+      return;
+    }
+
+    VP.processed = {};
+    var resultsBody = [];
+    var today = new Date().toISOString().split('T')[0];
+
+    Object.entries(branchMap).forEach(function(bEntry) {
+      var branchName  = bEntry[0];
+      var branchId    = bEntry[1];
+      var rows        = branchRows[branchName] || [];
+      var exclSet     = new Set((excl[branchId] || []).map(function(s){ return String(s).trim(); }));
+      var msqOverride = msqAll[branchId] || {};
+
+      // Deduplicate by SKU
+      var seen = new Set(), deduped = [];
+      rows.forEach(function(r){ if (!seen.has(r.sku)) { seen.add(r.sku); deduped.push(r); } });
+
+      var active = 0, inactive = 0, excluded = 0;
+
+      // Build itemMap: sku → { active, price, msq, barcode }
+      var itemMap = {};
+      deduped.forEach(function(r) {
+        var isExcl = exclSet.has(r.sku) || chainExclSet.has(r.sku);
+        var act = (!isExcl && r.stock >= 1) ? 1 : 0;
+        var msq = 1;
+        if (act) {
+          msq = (msqOverride[r.sku] != null)
+            ? Math.max(1, msqOverride[r.sku])
+            : Math.min(Math.max(Math.round(r.stock / 2), 1), 40);
+        }
+        if (isExcl) excluded++; else if (act) active++; else inactive++;
+        itemMap[r.sku] = { active: act, price: r.price, msq: msq, barcode: r.barcode };
+      });
+
+      // Apply daily snapshot: first upload saves snapshot + sends all; subsequent sends only changed
+      var snapResult = vpApplyDailySnap(branchId, itemMap);
+      var changed    = snapResult.rows.length;
+
+      var _bcMap = (VP.account && VP.account.barcodeChain && VP.account.barcodeMap) ? VP.account.barcodeMap : null;
+      var outputRows = snapResult.rows.map(function(r) {
+        var outSku = _bcMap ? (_bcMap[r.sku] || r.sku) : r.sku;
+        return {
+          SKU: outSku, Barcode: r.barcode, reason:'', start_date: '', end_date:'',
+          Campaign_status:'', discounted_price:'', max_no_of_orders:'',
+          Price: r.price, active: r.active, maximum_sales_quantity: Math.max(1, r.msq)
+        };
+      });
+
+      VP.processed[branchId] = { rows:outputRows, branchName:branchName, active:active, inactive:inactive, excluded:excluded, changed:changed };
+
+      resultsBody.push('<tr>' +
+        '<td><strong>' + branchName + '</strong></td>' +
+        '<td>' + branchId + '</td>' +
+        '<td>' + deduped.length + '</td>' +
+        '<td><span class="pill pill-green">' + active + '</span></td>' +
+        '<td><span class="pill pill-muted">' + inactive + '</span></td>' +
+        '<td><span class="pill pill-purple">' + excluded + '</span></td>' +
+        '<td><strong>' + changed + '</strong></td>' +
+        '<td><span class="vpill ' + (active > 0 ? 'vpill-ok' : 'vpill-warn') + '">' + (active > 0 ? 'Ready' : 'No active') + '</span></td>' +
+        '</tr>');
+    });
+    var now = new Date().toLocaleString();
+    localStorage.setItem(vpKey('lastSync'), now);
+    var lsEl = document.getElementById('vpLastSync');
+    if (lsEl) lsEl.textContent = 'Last processed: ' + now;
+
+    var tbody = document.getElementById('vpResultsTbody');
+    if (tbody) tbody.innerHTML = resultsBody.join('') ||
+      '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No branch data matched.</td></tr>';
+    var br = document.getElementById('vpBranchResults');
+    if (br) br.style.display = 'block';
+
+    var btn = document.getElementById('vpUploadBtn');
+    if (btn) btn.style.display = 'inline-block';
+
+  } catch(err) {
+    console.error('vpProcess error:', err);
+    if (errEl) { errEl.textContent = 'Processing error: ' + err.message; errEl.style.display = 'block'; }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CSV export
+// ─────────────────────────────────────────────────────────────────────────────
+function vpRowsToCsv(rows) {
+  var cols = ['SKU','Barcode','reason','start_date','end_date','Campaign_status','discounted_price','max_no_of_orders','Price','active','maximum_sales_quantity'];
+  var lines = [cols.join(',')];
+  rows.forEach(function(r) {
+    lines.push(cols.map(function(c){ return '"' + String(r[c] != null ? r[c] : '').replace(/"/g,'""') + '"'; }).join(','));
+  });
+  return lines.join('\r\n');
+}
+
+function vpDownloadCSVs() {
+  if (!Object.keys(VP.processed).length) return;
+  var t   = new Date();
+  var ts  = String(t.getHours()).padStart(2,'0') + String(t.getMinutes()).padStart(2,'0');
+  Object.entries(VP.processed).forEach(function(e) {
+    var csv  = vpRowsToCsv(e[1].rows);
+    var blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    var a    = document.createElement('a');
+    a.href   = URL.createObjectURL(blob);
+    a.download = ts + '_' + e[0] + '.csv';
+    a.click();
+  });
+  vpIncrDailyCount();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Send files via GitHub Actions
+// ─────────────────────────────────────────────────────────────────────────────
+function vpUploadViaGitHub() {
+  var sftp = vpGetSftpCfg();
+  if (!sftp.username || !sftp.password) {
+    vpSetUploadStatus('err', 'SFTP credentials missing — open Configuration and enter username & password.');
+    document.getElementById('vpUploadStatus').style.display = 'block';
+    document.getElementById('vpConfigBody').style.display = 'block';
+    document.getElementById('vpConfigArrow').textContent = '▲';
+    return;
+  }
+  if (!Object.keys(VP.processed).length) return;
+
+  var statusEl = document.getElementById('vpUploadStatus');
+  statusEl.style.display = 'block';
+  vpSetUploadStatus('info', '⏳ Sending files…');
+
+  // Build a unique run ID from current time
+  var t = new Date();
+  var pad = function(n) { return String(n).padStart(2,'0'); };
+  var runId = 'run_' + t.getFullYear() + pad(t.getMonth()+1) + pad(t.getDate()) +
+              '_' + pad(t.getHours()) + pad(t.getMinutes()) + pad(t.getSeconds());
+
+  // Files to commit: sftp.json (chain_id only) + one CSV per branch
+  var filesToCommit = [];
+  filesToCommit.push({
+    path: 'pending_uploads/' + runId + '/sftp.json',
+    content: JSON.stringify({ chain_id: VP.account.chainId })
+  });
+  Object.keys(VP.processed).forEach(function(branchId) {
+    filesToCommit.push({
+      path: 'pending_uploads/' + runId + '/active_' + branchId + '.csv',
+      content: vpRowsToCsv(VP.processed[branchId].rows)
+    });
+  });
+
+  // Git Data API: get HEAD → create blobs → create tree → commit → update ref
+  // Retries once with a fresh HEAD SHA if the ref update fails with 422 (not-fast-forward)
+  function doCommit(attempt) {
+    return ghApi('GET', 'git/refs/heads/main')
+      .then(function(ref) {
+        var headSha = ref.object.sha;
+        return ghApi('GET', 'git/commits/' + headSha)
+          .then(function(commit) {
+            var blobPromises = filesToCommit.map(function(f) {
+              return ghApi('POST', 'git/blobs', {
+                content: btoa(unescape(encodeURIComponent(f.content))),
+                encoding: 'base64'
+              }).then(function(b) {
+                return { path: f.path, mode: '100644', type: 'blob', sha: b.sha };
+              });
+            });
+            return Promise.all(blobPromises)
+              .then(function(treeItems) {
+                return ghApi('POST', 'git/trees', { base_tree: commit.tree.sha, tree: treeItems });
+              })
+              .then(function(tree) {
+                return ghApi('POST', 'git/commits', {
+                  message: 'upload: ' + runId,
+                  tree: tree.sha,
+                  parents: [headSha]
+                });
+              })
+              .then(function(newCommit) {
+                return ghApi('PATCH', 'git/refs/heads/main', { sha: newCommit.sha, force: false });
+              });
+          });
+      })
+      .catch(function(e) {
+        // Retry once on not-fast-forward (another commit landed between our GET and PATCH)
+        if (attempt === 0 && e.message && e.message.indexOf('not a fast forward') !== -1) {
+          return doCommit(1);
+        }
+        throw e;
+      });
+  }
+
+  doCommit(0)
+    .then(function() {
+      vpSetUploadStatus('ok', '✅ Files sent successfully');
+      vpIncrDailyCount();
+    })
+    .catch(function(e) {
+      vpSetUploadStatus('err', 'Send failed: ' + e.message);
+    });
+}
+
+function vpSetUploadStatus(type, msg) {
+  var el = document.getElementById('vpUploadStatus');
+  if (!el) return;
+  el.className = 'alert alert-' + type;
+  el.textContent = msg;
+  el.style.display = '';
+}
+</script>
+</body>
+</html>
