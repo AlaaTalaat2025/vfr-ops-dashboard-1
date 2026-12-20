@@ -38,7 +38,7 @@ jobs:
         run: npm install -g firebase-tools
 
       - name: Deploy to Firebase Hosting
-        run: firebase deploy --only hosting:vfr-dashboard --project top-selling-93f88 --non-interactive --token "${{ secrets.FIREBASE_TOKEN }}"
+        run: firebase deploy --only hosting:vfr-dashboard --project topselling-3ed3a --non-interactive --token "${{ secrets.FIREBASE_TOKEN }}"
 
       - name: Commit updated data.json to repo
         run: |
