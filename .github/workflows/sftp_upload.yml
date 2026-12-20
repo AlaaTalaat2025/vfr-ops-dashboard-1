@@ -1,6 +1,7 @@
 name: SFTP Upload
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'pending_uploads/**'
