@@ -28,4 +28,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A pending_uploads/
           git diff --staged --quiet || git commit -m "chore: clean up pending uploads"
-          git pull --rebase && git push
+          git pull --rebase && git push https://x-access-token:${{ secrets.GH_PAT }}@github.com/AlaaTalaat2025/vfr-ops-dashboard-1.git HEAD:main
