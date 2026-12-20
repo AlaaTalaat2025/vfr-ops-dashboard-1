@@ -1,0 +1,663 @@
+{
+  "vendors": [
+    {
+      "email": "alaa.talaat@talabat.com",
+      "passwordHash": "e8be19d5ea9a6895e1a86daf2c0b92b5acfddfa942cef032619ae97eff32beb3",
+      "chainId": "admin",
+      "chainName": "Admin",
+      "admin": true
+    },
+    {
+      "email": "hq@alainpharmacies.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "chainId": "657135",
+      "chainName": "Al Ain Pharmacies",
+      "branches": [
+        "فرع الزمالك",
+        "فرع جامعة الدول",
+        "فرع عرابي",
+        "فرع المنيل",
+        "فرع العباسية",
+        "فرع  دهشور",
+        "فرع المحور",
+        "فرع زايد",
+        "فرع المتميز"
+      ],
+      "branchMap": {
+        "فرع الزمالك": "693320",
+        "فرع جامعة الدول": "693315",
+        "فرع عرابي": "693316",
+        "فرع المنيل": "693317",
+        "فرع العباسية": "693319",
+        "فرع  دهشور": "693318",
+        "فرع المحور": "693314",
+        "فرع زايد": "711092",
+        "فرع المتميز": "796281"
+      },
+      "sftpEncrypted": "S1jaudGIuPig7ocgWHzm2zaTpwj8xUFsdLOrWw8r3ZsEcTP3f5UkGclkHR5StqvNczLTg9ELIVnjOr0JB52FON8TP8yPmjBXlIZYuVvVvBEcnge2AFMD/Ft7cTHiSHRDT5/G8tXoabCoYu2g2RAN3r3HMISurOAMYpND5E/+R7O3cqKNytnWZjdhZxKk0AxiETNSt46R/BCwANjpf5mnsc0r1wKAfWWmB4/Pas9O13gGgLI=",
+      "createdAt": "2026-07-20T12:57:49.302Z"
+    },
+    {
+      "email": "tamerbakkar@alainpharmacies.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "chainId": "657135",
+      "chainName": "Al Ain Pharmacies",
+      "branches": [
+        "فرع الزمالك",
+        "فرع جامعة الدول",
+        "فرع عرابي",
+        "فرع المنيل",
+        "فرع العباسية",
+        "فرع  دهشور",
+        "فرع المحور",
+        "فرع زايد",
+        "فرع المتميز"
+      ],
+      "branchMap": {
+        "فرع الزمالك": "693320",
+        "فرع جامعة الدول": "693315",
+        "فرع عرابي": "693316",
+        "فرع المنيل": "693317",
+        "فرع العباسية": "693319",
+        "فرع  دهشور": "693318",
+        "فرع المحور": "693314",
+        "فرع زايد": "711092",
+        "فرع المتميز": "796281"
+      },
+      "sftpEncrypted": "K17Bzm2ZvjRQavz3Ycvf/M1fEfCDjj7Ub+t7tOEofW31tumE6TMl9KO1wm0MZut6IKI6pdeiOOwpRyfQzoRKaDqBAa2gz29n8aa/ly9fcRRCmqxhnFfp/ossGrpAB2PUO4iX1ZuVn5KnIQynrFZ3Mex0ptRdBUFN5dwvHBkhKpWDmKETZ9g0FGOgbQlELEyqyXAfCYKUBUNbANMgH4T2xF+Fy5Rj6tM2kQknKA7oXWvGDoc=",
+      "createdAt": "2026-07-20T12:58:11.179Z"
+    },
+    {
+      "email": "eslam.khaled@hedeya.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "wdUzpBHZtiqeQzGakRvW0UQTvJCrnLl45AW1OgmblzmhRMyJaUXttG3B+zJ+G4ive4IVM2EdVHfjX6jEZe/kDEFgHT2pTiGt7hqXA10Kg/TaFkPyorpzZ3D7xXEJMXBp1ny641AHbeWPoXmQ5X0RNMKquU7aOpPg+A44dqQ3pnIwMfueVmYqASxK/dipktfd8i7kWYAjdFsOfVsMNbHG8gn8yJJbGM1k2B2wAs+fz0zopieF2cZHR25uUtFhqb/sKpyMs1T0TucFQYjDrKSIHrlIuOJCA2QTRBP+kxeA41gsiKP95pq2FDM=",
+      "chainId": "1100680",
+      "chainName": "hedeya",
+      "branches": [
+        "005"
+      ],
+      "branchMap": {
+        "005": "1101112",
+        "007": "1118284",
+        "008": "",
+        "009": "",
+        "012": "1118286",
+        "013": "1118285",
+        "015": "",
+        "017": "",
+        "018": "",
+        "019": "",
+        "020": "",
+        "021": "",
+        "022": ""
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 3,
+      "createdAt": "2026-07-22T12:07:17.087Z",
+      "wideFormat": false,
+      "metaCols": [],
+      "barcodeChain": false
+    },
+    {
+      "email": "kirowagdi@aucegypt.edu",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "ngLgUErLZhANFBoR4pBc66cK9Hd5y4kWsXq/cCJY/j0ZwdCrkKFP2GTH+TKfSRASojgm3a9RNY5zaQk8FMP/PPToYSQ7i0AXX/Z6cJ8u/rj9OPMv9cKD/uOWzLl5OD3c/SLYUTRC5nWJ9iN3Zy3H9neMEgUzFXL5cqQ+DUaXmMSD/Nh6DEG+/145OVKer6bON82sf5AKVfQa/Ge17Fd/9VHADXE+FrdWumVsxmC1oy3jJcihig0kcBet6D5cNF4FyuEcSaiGLkjVfgZlmjsK/A80aAtm7YwpuKhekLbACRy+5bHbV+mUOnQ=",
+      "chainId": "1112803",
+      "chainName": "Misr Pharmacy",
+      "branches": [],
+      "branchMap": {},
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 1,
+      "createdAt": "2026-07-22T12:15:38.510Z",
+      "wideFormat": false,
+      "metaCols": [],
+      "barcodeChain": false
+    },
+    {
+      "email": "amr-eid@hotmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "LEXRMD+D/8j/MVKqnf812wyL1MvmO04Z5+4I7fkXLEhUPy0iSv6dHf5K5magHAIfZpXbVDEONfLBWgN5/OvMBeu34bILi5mUrL40pow+7bigFxnapmRag2kiGvTSLceh5iWvmH6Rajc+1C7NUQLdZC6fYilcL/lOwI2u4PfQ/MFARv6FnfBxox3g1dmjQDaMq5ETiV9UhIS3Uh07cobtx6ojhQKeP3TLSMzokotmAFTIX4cBTH776UXZKcE/kQk1rIprg5zqaTghcC3Y760bZZ6OXU5uFSNylRBQoEB0aIvKjxVhoyVk+hc=",
+      "chainId": "1000476",
+      "chainName": "Russian Pharmacy",
+      "branches": [
+        "CAIRO AMERICANA",
+        "El KHAYAM",
+        "Mirage Bay",
+        "NEW KAWTHER",
+        "SHERATON"
+      ],
+      "branchMap": {
+        "CAIRO AMERICANA": "1000687",
+        "El KHAYAM": "1115660",
+        "Mirage Bay": "1115661",
+        "NEW KAWTHER": "",
+        "SHERATON": "1115659"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": true,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-22T15:17:42.941Z"
+    },
+    {
+      "email": "waelmokhtar027@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "rIthjQXFT/eTrbzj/I4ALj1v7LGUEao1zby9iSmbF5/axerfKWEd2DytAWPQyiknreHk9tFfaeqHAjMIJCX8xTxDrtnOuTSMrzAjvMKdg8LHE3Re6AcOmWsXm7MwKbVgJhkk40xKdyuTQywGzGaUgum7K8QBC0iBTx7p/FyUVrar4A7o36c5F8l8zrNWJY+iGJ7DSWmk98vGZxn6SRspoj4brcDFPkL44Oz8pGZbGfOFXi6hwwDTstcnhDK0K5rOHfd4mYVt9YiBsWlRVE2wcUBGVqN29KVffUjG8/JbGd0nRsjkArJMOGQ=",
+      "chainId": "651070",
+      "chainName": "Doss Pharmacy",
+      "branches": [
+        "حمامات",
+        "الميرلاند",
+        "شيراتون",
+        "الظاهر",
+        "مكرم",
+        "الشمس",
+        "AUC",
+        "العز",
+        "دبلوماسيين",
+        "الطيران",
+        "ألماظة",
+        "الرحاب",
+        "سكاي",
+        "قرنفل",
+        "المحكمة"
+      ],
+      "branchMap": {
+        "حمامات": "780720",
+        "الميرلاند": "682956",
+        "شيراتون": "682958",
+        "الظاهر": "682954",
+        "مكرم": "682953",
+        "الشمس": "682962",
+        "AUC": "682899",
+        "العز": "682959",
+        "دبلوماسيين": "682957",
+        "الطيران": "744916",
+        "ألماظة": "748435",
+        "الرحاب": "682960",
+        "سكاي": "770330",
+        "قرنفل": "781296",
+        "المحكمة": "682961",
+        "دير الملاك": "682955"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": true,
+      "metaCols": [
+        "sku",
+        "name",
+        "price",
+        "intcode"
+      ],
+      "createdAt": "2026-07-22T15:41:44.730Z",
+      "barcodeChain": false
+    },
+    {
+      "email": "feleb.fawzy2001@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "yMuH4uPqrW1tt/rxDW7+RjXIYfVNMVRuHUa0hyiU/8n35JLHDgGIQzNZcEgjreD/pJkbW/QTzGGG2WS9TuQCToKT5kwloatqFP+vpG1dCPoby2uWKSYjAfW1dmSihvE2Yke5owRySs0HWZoFPHq26F0kMFhDDnkKqtcDWybBNfpsg/XRiqepDuo3z0s+tNcMi8LyKf0M/lqZhU6HkYbab2vJfruz9LMqKJuVh45HO1wn9tFKkOTO3aFjsXv+wfTyNSkUrAlLbUdrlz3ZrstXwFqUud3/+tsGGSAiSZVcjsS9VoZwiSONzTE=",
+      "chainId": "651070",
+      "chainName": "Doss Pharmacy",
+      "branches": [
+        "حمامات",
+        "الميرلاند",
+        "شيراتون",
+        "الظاهر",
+        "مكرم",
+        "الشمس",
+        "AUC",
+        "العز",
+        "دبلوماسيين",
+        "الطيران",
+        "ألماظة",
+        "الرحاب",
+        "سكاي",
+        "قرنفل",
+        "المحكمة"
+      ],
+      "branchMap": {
+        "حمامات": "780720",
+        "الميرلاند": "682956",
+        "شيراتون": "682958",
+        "الظاهر": "682954",
+        "مكرم": "682953",
+        "الشمس": "682962",
+        "AUC": "682899",
+        "العز": "682959",
+        "دبلوماسيين": "682957",
+        "الطيران": "744916",
+        "ألماظة": "748435",
+        "الرحاب": "682960",
+        "سكاي": "770330",
+        "قرنفل": "781296",
+        "المحكمة": "682961",
+        "دير الملاك": "682955"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": true,
+      "metaCols": [
+        "sku",
+        "name",
+        "price",
+        "intcode"
+      ],
+      "createdAt": "2026-07-22T15:41:56.086Z",
+      "barcodeChain": false
+    },
+    {
+      "email": "salemphapps@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "aEejMpFOquBXCTEYOf/spmfNaNPELBRVwneNIqm6PJwUgEH0viZxsbAuaC7JlXZfW2AQJIcQ8s0mrZ7UVEryLoYx65cgX6bSpmMTh+H+OzWZusi4kqeoDbrxLrJpsN8MRVnCSxuvrTj6m2gieyydFD4/GLbFd/mpvFBLAQvdBBjgG3C5Agn1I9WzKmH3nZ76RnoSKqakQqNizaQV4Lx0qfgu+IdtKGsffF1cbGsQfsAYleVpr0kMtDNvZ1sHk04pqmrX9rFZrACEjLhA66+6d5RRZcMxXfwOzmmPUBNVPSF9VV1GtQAJ5y8=",
+      "chainId": "694464",
+      "chainName": "SALEM Pharmacies",
+      "branches": [
+        "التسعيني التجمع",
+        "الدائرى المعادي",
+        "الطيران - مدينه نصر",
+        "القصر العيني",
+        "المريوطيه",
+        "المعادي - اللاسلكى",
+        "هايد بارك - التجمع"
+      ],
+      "branchMap": {
+        "التسعيني التجمع": "784545",
+        "الدائرى المعادي": "784544",
+        "الطيران - مدينه نصر": "759306",
+        "القصر العيني": "760034",
+        "المريوطيه": "760036",
+        "المعادي - اللاسلكى": "760033",
+        "هايد بارك - التجمع": "759114",
+        "المهندسين - البطل": "760037"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": true,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-25T14:56:32.936Z",
+      "barcodeChain": false
+    },
+    {
+      "email": "amrelgamal900@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "KNLQGEhJ9qfQ3YgQMgLiEa4quUhwLkvzCP+57IgYdlFt+7BLtyPZeUR8MoBVUoFMuxZttGGJevQwsn1U0PhxhfgB33cnOZgnUE2SF6KKbJJ1Z9gVYv6rOvlq53x38XX5rEVq3cABX3WPae7tBr1B5o4qnCTcHUFUlgR+obgGx6vRmkj1xGKXi3pEqovz60fj8t5Cmw1qy/geZBDAqDTgg810Z1opN19bCACwB6qEQ7/2jPiDPPmipNPd2EsZf9r++cWgOdTgwjn5nPZj114uwYH3NYRYP+80hXGbfco+zT5CsuxevILyNWc=",
+      "chainId": "605933",
+      "chainName": "El Gamal Pharmacy",
+      "branches": [
+        ""
+      ],
+      "branchMap": {
+        "": "610923"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-27T07:47:35.513Z"
+    },
+    {
+      "email": "elgamalsaydalya@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "EdxdTd1rTv+htwDSjf2XPOYm8qEpzEMxJaH8TjwNkjenXKvH/kDJJcxB16bM6hL3V6+3NJJemzs7oD5byGjLbhvdXfYZe9ZJhaFwjg/bORyX9rbH0UkDQE63tn6KOdCumDZLiwvXFsef96r3xbr7yF+xyV0Dsn5NgjmJQBifhP44QcDRWpptTiq+nYdU+d8dmSR/KahzyYXQO2BNRBDxYYE2qEX0K5x6BZ88IBOmY3+6JjcdgnNi28/EbGIR6fM369hFyjvRl2BpQ6J/iFv9cdIjju6QuyvgbRJiT1gUmmHNPdcRF1Rlu04=",
+      "chainId": "605933",
+      "chainName": "El Gamal Pharmacy",
+      "branches": [
+        ""
+      ],
+      "branchMap": {
+        "": "610923"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-27T07:54:30.420Z"
+    },
+    {
+      "email": "yasserabouomira@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "prGtRdmBgDxYDZsIr/udr6+0emCQgqCMmWKHJ+gOcy14g8L/kULRe/JQAWF9HtdBaWsDYQ7SJM7SR9dkKksrzuzzMr/76BAONn1O3j/9erwhph4FtFo3TSVPZD79EUXnXgHeV83AMTIBj6cCSyhLWet5XOUebGtH0j49I6vKWaINzpbzniWcw2NV21Kz7W9YWV+772hhvoPMOaf882K0pgC4AXuYIhBYTNFa6/ebIrG8zsraSusYqIlzLXkh0hg46bpTXK9mBjNCuoc2ttNbBH4Wv3pmaDgQ4eFJcaA7TudTdGT15PLXmTA=",
+      "chainId": "655975",
+      "chainName": "Yasser Abouomira Pharmacy",
+      "branches": [
+        "Yasser Abouomira Pharmacy"
+      ],
+      "branchMap": {
+        "Yasser Abouomira Pharmacy": "691373"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": true,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-27T09:23:59.536Z"
+    },
+    {
+      "email": "drahmedshoeb75@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "oW3iJMUz7MkvveLBPQ/oPG1H39GFOSt/S9Hqq2SYOKlalJRXnENdxxvAx7GDme0ARr3pbmvTCG4OgGc5wtu9Q3lpv1Xu2+xJo2ee4fbqRQhngDtNSz+E2a0rWESFv9jpBbB6haIdwWie0jXPJLph/3C1EYncspsqdJN8hub18UrOLRdGsBOSd32ohkjzUHpKI6VrWh1Wek0m8JT4j/SUzr89lMeKRbeASHScrmgXy4WZqeLY5/8pDkY+GMlSaY6R21Py1s2EG3xBD0rZlX1BeI/N6IOx1qmR988Krlg85GoEQvGHKfAu27E=",
+      "chainId": "108769",
+      "chainName": "Shoaib Pharmacy",
+      "branches": [
+        "Shoaib Pharmacy"
+      ],
+      "branchMap": {
+        "Shoaib Pharmacy": "1110067"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 1,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-27T10:17:39.149Z"
+    },
+    {
+      "email": "minakeddees@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "K9aO1M3l77PzY05F3bN4ts/rP7j+qAgoGy+SklmUQGwPf6gYdqot4rw4PhoPbL5iXYVxRvHSdjjCMy6Gv5fN8Uo33TJgUyDNo7QwiumuCQl1jkwPRmefqx9uAaIB+DPM2D7lvx3240sV0XliFXJx/qjH59QuwsaLl0Y2Ksg8HrA2lraOI8VjRYrLmsl5o/2WaC5ul2MSvoiI1bSpjVCz6/HJ/tS0oHQwMnPED64Kjjz7ay8/JDliv+sRC0SZWmem27hwPnCGjoU6QKAQOWXrNIvQjmIz2J+czBIA6MvxXmhnh8yvBeJ96vo=",
+      "chainId": "1100602",
+      "chainName": "Capital Pharmacy",
+      "branches": [
+        "Capital Pharmacy"
+      ],
+      "branchMap": {
+        "Capital Pharmacy": "1100966"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 1,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-27T11:00:54.936Z"
+    },
+    {
+      "email": "helalpharmacy.online.hh@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "chainId": "619429",
+      "chainName": "Helal Pharmacy, Tagammoa 1",
+      "branchGroup": [
+        "619429",
+        "619431",
+        "619432",
+        "619434",
+        "715243",
+        "735343"
+      ],
+      "branchGroupNames": [
+        "Tagammoa 1",
+        "Mokattam - Central El Mokattam",
+        "Tagammoa 5",
+        "Nasr City - Madinet El Waha",
+        "Nasr City - Makram Ebeid 2",
+        "Madinaty - Work Shops"
+      ],
+      "catalogChainId": "611543",
+      "branchMap": {
+        "Helal Pharmacy, Tagammoa 1": "619429"
+      },
+      "threshold": 2,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 1,
+      "created_by": "alaa.talaat@talabat.com",
+      "branches": [
+        "Helal Pharmacy, Tagammoa 1"
+      ],
+      "wideFormat": false,
+      "metaCols": [],
+      "barcodeChain": true
+    },
+    {
+      "email": "sales.director@healthy-pharmacy.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "WTGFC2ZRfxFgxEXoVTiza1a7K89EAKirq+Nw2//QPF59gEDWZpNjegSwzjtZc2vXUkk5ThGSHs6ub/WBNUB0wIhYxNUpHqocmNFuip9e/erNrb4MzudaoqfEYvnD27WgCkl3fTAY8HXZ/9eHCNyQMBJxRrHcXmaMlJZp5XzUYEoeTOGUmDjeyRvAJPHCCiS7xSdM6Jn9ZcF4TzaKB3Igd8qMQhAQ6cCJHoGGU3Zq3J26I6QBVQWUO9tIifHInKVAiQBMhm9Sm+FkpqTdrLocsCHCfkdwm3dsdd9miogzBMjRfgf2mTjCdvM=",
+      "chainId": "686494",
+      "chainName": "Healthy Pharmacy",
+      "branches": [
+        "Heliopolise",
+        "altayaran",
+        "dar aldefaa",
+        "maadi rania",
+        "mohy eldeen",
+        "nozha mater",
+        "tagmaa rania",
+        "احمد عرابي",
+        "الرحاب",
+        "عمار ابن ياسر"
+      ],
+      "branchMap": {
+        "Heliopolise": "745401",
+        "altayaran": "1113994",
+        "dar aldefaa": "777236",
+        "maadi rania": "745525",
+        "mohy eldeen": "745522",
+        "nozha mater": "745524",
+        "tagmaa rania": "745523",
+        "احمد عرابي": "767402",
+        "الرحاب": "784735",
+        "عمار ابن ياسر": "770755"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": true,
+      "skipRows": 0,
+      "wideFormat": true,
+      "metaCols": [
+        "sku",
+        "name",
+        "price",
+        "intcode"
+      ],
+      "createdAt": "2026-07-28T11:48:36.318Z"
+    },
+    {
+      "email": "m.hamdyyyyy66@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "qrobEaoXhNpG1msk88ri6lVpsABViLk463jrxHjP51erdhpNYZD5kMDniQYWzBE7qOEz5SrLLR7sklyur1DC1xTm/hGDYb+sZkAoqHH0FHjjcXD3A1miStWKTeLhXvOlPj+9T5bEv7I5PLu8qqLPWPDdU8HE7NLpoifPLSaYBgJ3L/FARnkjHS4d2IS6giyNhGBJDRgplR7D38QFJTj4EVQFHGQvPSs0AdOh5RSIb6RCi56kELkRNZVs5pHEG0o4VifjLf/GY0t2WV9NQbN0x+Lb2Hv9w5+hqkGW6eN576wdrs+1+w3VaNw=",
+      "chainId": "1100931",
+      "chainName": "Mohi Eldeen Pharmacy",
+      "branches": [
+        "الشروق PH2/Stock",
+        "العاشر PH1/Stock"
+      ],
+      "branchMap": {
+        "الشروق PH2/Stock": "1102320",
+        "العاشر PH1/Stock": "1101547"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-28T14:19:36.646Z"
+    },
+    {
+      "email": "ramytawfikpharmacies@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "CDCq7P38G1Q05kOfT3wjpAclpLmWk4KPK+1+qXiMYRzpf8052ZDhYfOK2Ktq2f5v/yQPuLxSoxoEYeuSI2KnhDRujdJmw6jAwNH8cp1c0ng+xmQUAEICQpF63d93Ru5VPzJ+lMdEmfFZwhSZymU+3EIJTd6N6L1sFVYyh4xTbJ/GIX4xwQX0uufDb/H8JzwwL8FFVCq1hENKGTs+VKFx94+ZGm6PlPAAVSR5ujEpknetb+T8TzEjF4nWKbF5Nw+Dx0tYaI92xhpXmj3x7p4m5Y3/+56DjRXpWp7fb5M/LYv/r0jU715xFdY=",
+      "chainId": "673361",
+      "chainName": "Dr. Ramy Tawfik Pharmacies",
+      "branches": [
+        "التجمع",
+        "الرحاب",
+        "المعادي"
+      ],
+      "branchMap": {
+        "التجمع": "722792",
+        "الرحاب": "723135",
+        "المعادي": "722799"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-07-30T14:30:37.827Z"
+    },
+    {
+      "email": "ammarbaraka909090@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "aYUXWH8Yi6Ry/HnI5GYFsHba3HmvIeRzOY4DaME+f6hCYxjMct+CoZzi8E7jR/McrrMwW++3/bGSk/b+W+Vu+44pUfmnvEgnRB31lszLhvMHyQZd7eskHrNDZjzMuZoDfeqzmd4Hrw0MWqW4aYye9EWy6ZxZP6AKzvdy1bFNC91J6K9OrG6uIuSjd6xRBjYuLhgY20+xW6/JRuMOcz+JT/itynMxgtmup5tNX+rftYIc176pH6ZOux3C1QawKxDrrEDfUqrsY6b5YgxIuKF3vUPkhW7NCzp775CBFeVZIpEWaQpnHiKHY9Y=",
+      "chainId": "667143",
+      "chainName": "El Amawy pharmacies",
+      "branches": [
+        "صيدلية ادم المنشية - بنها 4",
+        "صيدلية التطبيقين - بنها 8",
+        "صيدلية الشروق",
+        "صيدلية العماوى - بنها 1",
+        "صيدلية بيفرلى هيلز",
+        "صيدلية د. رانيا - اكتوبر",
+        "صيدلية د.إسلام الفلل - بنها 5",
+        "صيدلية د.رحاب - زايد 1",
+        "صيدلية د.عبدالصمد - بنها 7",
+        "صيدلية فرع التاسع (العبور 1)",
+        "صيدلية فرع السادس (العبور 3)",
+        "صيدلية فرع الشباب (العبور 2)",
+        "صيدليه د توماس - حدائق الاهرام 2",
+        "فرع البنزينة (المنشية بنها)",
+        "فرع التجمع الخامس"
+      ],
+      "branchMap": {
+        "صيدلية ادم المنشية - بنها 4": "770710",
+        "صيدلية التطبيقين - بنها 8": "770711",
+        "صيدلية الشروق": "770707",
+        "صيدلية العماوى - بنها 1": "",
+        "صيدلية بيفرلى هيلز": "770706",
+        "صيدلية د. رانيا - اكتوبر": "712397",
+        "صيدلية د. فادي - حدائق الاهرام": "712394",
+        "صيدلية د.إسلام الفلل - بنها 5": "712396",
+        "صيدلية د.رحاب - زايد 1": "712390",
+        "صيدلية د.عبدالصمد - بنها 7": "712395",
+        "صيدلية فرع التاسع (العبور 1)": "712402",
+        "صيدلية فرع السادس (العبور 3)": "712399",
+        "صيدلية فرع الشباب (العبور 2)": "712400",
+        "صيدليه د توماس - حدائق الاهرام 2": "712392",
+        "فرع البنزينة (المنشية بنها)": "",
+        "فرع التجمع الخامس": "770589"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-08-06T17:44:31.250Z",
+      "barcodeChain": false
+    },
+    {
+      "email": "hussein.mahmoud@ahmedyahia.net",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "3WsbR7BEXpkTOuDsyjnZLTEU8JUXObR/0lxNwRMvwQ4ZE4eOVodN/u+PDLfCX5xr+poLiMW/ivjKZbLcnZM0Y/hHG0w5g8aTr75a42n7dyAjUMlyl/GywKjFHwmMUUVkBOKKqGh9QbtKQ1ELvNXW461cRJUn64j2LCYxlvwSvo2lNlaQWd2Jhqz+w/nMhdDi2nCJ/BfiFPBN94B5plifmXA0t9RklpqnJgBoegZuIAaa+QLludGirmxQIiAiAnrqm7T/9/Dzy80lfy0tL03coi0bd5R0iThgMtRRYIVeSMbGfGWz7od3YSU=",
+      "chainId": "689977",
+      "chainName": "Dr. Ahmed Yahya Pharmacy",
+      "branches": [
+        "صيدلية الفردوس",
+        "صيدلية زايد",
+        "صيدلية البشاير",
+        "صيدلية حدائق أكتوبر",
+        "صيدلية المتميز",
+        "صيدلية الحصري",
+        "صيدلية ريهام"
+      ],
+      "branchMap": {
+        "صيدلية الفردوس": "778341",
+        "صيدلية زايد": "751838",
+        "صيدلية البشاير": "751833",
+        "صيدلية حدائق أكتوبر": "751421",
+        "صيدلية المتميز": "751832",
+        "صيدلية الحصري": "751835",
+        "صيدلية ريهام": "778340"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": true,
+      "metaCols": [
+        "sku",
+        "name",
+        "price",
+        "intcode"
+      ],
+      "createdAt": "2026-08-08T12:49:12.385Z"
+    },
+    {
+      "email": "fthymar93@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "8xaJis1SOCAv27FKAcSR61xsrzzkcYsU7X77xBB0OIh6t3CGOBVNq2gD4pH+164GJ8O8UJ7X5K7geBh//IXG1U/4kFg+OjoXQ2ZF2Mj7+AunfYTCPCLpHLwvrVGIN1xF9wU119N4/+W85/I2Z9lQhJJZKbcJemrH+qGClBUjfrJfKacs3GnoKroUJ8g4QU/qQ3+xyOeP6PtLYzrXDHapSKYWW7dlJcqPhuBhPAGbHC6nbBlc3hQahTiHjC+//eb8o40qL+jBm4OgXp/TYVxSQcsi+wDDu36XU6/8Awbrnap0/rUw8gVGGTc=",
+      "chainId": "689977",
+      "chainName": "Dr. Ahmed Yahya Pharmacy",
+      "branches": [
+        "صيدلية الفردوس",
+        "صيدلية زايد",
+        "صيدلية البشاير",
+        "صيدلية حدائق أكتوبر",
+        "صيدلية المتميز",
+        "صيدلية الحصري",
+        "صيدلية ريهام"
+      ],
+      "branchMap": {
+        "صيدلية الفردوس": "778341",
+        "صيدلية زايد": "751838",
+        "صيدلية البشاير": "751833",
+        "صيدلية حدائق أكتوبر": "751421",
+        "صيدلية المتميز": "751832",
+        "صيدلية الحصري": "751835",
+        "صيدلية ريهام": "778340"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 0,
+      "wideFormat": true,
+      "metaCols": [
+        "sku",
+        "name",
+        "price",
+        "intcode"
+      ],
+      "createdAt": "2026-08-09T12:11:01.145Z"
+    },
+    {
+      "email": "hshmtsydb@gmail.com",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "sftpEncrypted": "REB9Tdmhbw28SFNwxX6A1m03Rzypuyd+t6CjSw7TmUmSHftIfbMPxCtZXxEfhiIuOB9rRbjAZXcPdKxEhAOpA6z4SOlHoacZkF+FWrYf3vFUEXiGU3+/9W5qqezOqzZ5xVl/7GjKyp0MHRrPrxleZq6p093wlF/QcopLlCfRSSSw7arigIhpPLdwpZ+GSOK2qrybQv+xOtMD8KnStR78gbBWdi0ipUALzQnGKJeNpa/6b6P1EVfMOV8dOFTIpY7O794Gk9aglrlP7NKK0JFp+fSWKYx5G2q6gEgOK6FIhTk9E9Z/FGewqhA=",
+      "chainId": "1112292",
+      "chainName": "DR.ABDEL HALIM PHARMACIES",
+      "branches": [
+        "DR.ABDEL HALIM PHARMACIES"
+      ],
+      "branchMap": {
+        "DR.ABDEL HALIM PHARMACIES": "1113894"
+      },
+      "threshold": 1,
+      "msq_div": 2,
+      "msq_cap": false,
+      "skipRows": 1,
+      "wideFormat": false,
+      "metaCols": [],
+      "createdAt": "2026-08-11T17:14:44.345Z"
+    }
+  ]
+}
