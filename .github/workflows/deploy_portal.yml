@@ -1,0 +1,19 @@
+name: Deploy Vendor Portal
+
+on:
+  push:
+    paths:
+      - 'vendor_portal/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Deploy to Firebase Hosting
+        run: firebase deploy --only hosting:vfr-dashboard --project top-selling-93f88 --non-interactive --token "${{ secrets.FIREBASE_TOKEN }}"
