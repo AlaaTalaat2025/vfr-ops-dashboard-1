@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "topselling-3ed3a"
+  },
+  "targets": {
+    "topselling-3ed3a": {
+      "hosting": {
+        "vfr-dashboard": ["topselling-3ed3a"]
+      }
+    }
+  }
+}
